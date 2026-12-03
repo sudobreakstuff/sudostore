@@ -6,7 +6,7 @@ export const SITE = {
   description:
     "Handheld consoles, card readers, custom hardware, 3D-printed gear and software — built in South Africa, sold at honest prices.",
   url: "https://sudostore.co.za",
-  email: "shahidsingh1zn@gmail.com",
+  email: "info@sudostore.co.za",
   location: "South Africa",
   github: "https://github.com/sudobreakstuff",
   portfolio: "https://sudobreakstuff.github.io",
