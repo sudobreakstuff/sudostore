@@ -1,16 +1,17 @@
 ---
 import { Icon } from "astro-icon/components";
-import { orderLink } from "../lib/site";
+import { orderLink, waLink } from "../lib/site";
 
 interface Props {
   product?: string;
   label?: string;
   variant?: "solid" | "outline";
   class?: string;
+  message?: string;
 }
 
-const { product, label = "Order via WhatsApp", variant = "solid", class: className } = Astro.props;
-const href = orderLink(product ?? "a product from sudostore");
+const { product, label = "Order via WhatsApp", variant = "solid", class: className, message } = Astro.props;
+const href = message ? waLink(message) : orderLink(product ?? "a product from sudostore");
 
 const base = "inline-flex items-center justify-center gap-2 rounded px-5 py-2.5 text-sm font-semibold transition-colors";
 const styles =

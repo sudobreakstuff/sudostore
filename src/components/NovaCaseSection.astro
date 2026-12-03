@@ -1,0 +1,67 @@
+---
+import OrderButton from "./OrderButton.astro";
+import { BASE } from "../lib/site";
+---
+
+<section id="custom-case-design" class="mt-10 scroll-mt-24 rounded-lg border border-edge bg-panel p-5 sm:p-6">
+  <div class="grid gap-6 sm:grid-cols-[minmax(0,1fr)_300px] sm:items-start lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div>
+      <p class="font-mono text-sm uppercase tracking-widest text-ink-dim">
+        <span class="text-red">$</span> ./custom-case-design
+      </p>
+      <h2 class="mt-3 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+        Custom case design in action
+      </h2>
+      <p class="mt-4 leading-relaxed text-ink-dim">
+        A slim Retroid Pocket Nova case designed for flexible TPU, shown with a smooth back and an optional raised pattern. This is a digital prototype.
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        <span class="rounded border border-edge bg-night px-2.5 py-1 font-mono text-[11px] text-ink-faint">Slim TPU shell</span>
+        <span class="rounded border border-edge bg-night px-2.5 py-1 font-mono text-[11px] text-ink-faint">Smooth back</span>
+        <span class="rounded border border-edge bg-night px-2.5 py-1 font-mono text-[11px] text-ink-faint">Optional raised pattern</span>
+        <span class="inline-flex items-center gap-1.5 rounded border border-neon/40 bg-neon/10 px-2.5 py-1 font-mono text-[11px] text-neon">
+          <span class="h-1.5 w-1.5 rounded-full bg-current pulse-soft"></span>
+          Digital prototype
+        </span>
+      </div>
+    </div>
+
+    <figure class="w-full">
+      <div class="overflow-hidden rounded-lg border border-edge bg-night">
+        <video
+          class="aspect-[4/5] w-full bg-void object-cover"
+          poster={`${BASE}assets/nova-case-poster.webp`}
+          controls
+          playsinline
+          webkit-playsinline
+          preload="none"
+          aria-label="SudoStore Nova case design video"
+        >
+          <source src={`${BASE}videos/SudoStore-Nova-Case-Video-Ad.mp4`} type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+      </div>
+
+      <OrderButton
+        label="Request a custom design"
+        message="Hi! I'd like to request a custom design. I have an idea for a case or enclosure. Can we chat?"
+        class="mt-4 w-full"
+      />
+
+      <figcaption class="mt-3 text-xs leading-relaxed text-ink-faint">
+        Geometry reference: <a
+          href="https://www.printables.com/model/1826517-retroid-pocket-nova-snap-fit-hard-case"
+          target="_blank"
+          rel="noopener"
+          class="text-neon hover:text-neon-bright"
+        >Matty774’s Nova case</a>, <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener"
+          class="text-neon hover:text-neon-bright"
+        >CC BY 4.0</a>.
+      </figcaption>
+    </figure>
+  </div>
+</section>

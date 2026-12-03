@@ -4,6 +4,7 @@ import { Icon } from "astro-icon/components";
 import { getImage } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import OrderButton from "../../components/OrderButton.astro";
+import NovaCaseSection from "../../components/NovaCaseSection.astro";
 import ProductCard from "../../components/ProductCard.astro";
 import RfidScanningService from "../../components/RfidScanningService.astro";
 import Viewer3D from "../../components/Viewer3D.astro";
@@ -119,6 +120,8 @@ const statusStyles: Record<string, string> = {
 
         <h1 class="mt-4 font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{title}</h1>
         <p class="mt-3 text-lg text-neon glow">{tagline}</p>
+
+        {product.id === "custom-enclosures" && <NovaCaseSection />}
 
         <div class="mt-8 space-y-4 text-ink-dim leading-relaxed">
           {description.split("\n\n").map((para) => <p>{para}</p>)}
