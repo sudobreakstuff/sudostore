@@ -26,3 +26,22 @@ export function orderLink(product: string): string {
 export function contactLink(): string {
   return waLink(`Hi! I have a question about sudostore.`);
 }
+
+export function rfidQuoteLink(): string {
+  const subject = "RFID batch quote";
+  const body = [
+    "Hi sudostore,",
+    "",
+    "I'd like a quote for RFID tag scanning.",
+    "",
+    "1. How many tags are in the batch?",
+    "2. What tag type or system are they for?",
+    "3. Do you have a blank CSV import template? (yes/no - attach it if yes)",
+    "",
+    "Please don't send logins, staff names or live card IDs - we don't need them.",
+    "",
+    "Thanks,",
+  ].join("\n");
+
+  return `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}

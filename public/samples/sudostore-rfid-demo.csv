@@ -1,0 +1,5 @@
+Batch label,Tag shape,Card Number,HEX ID,Type,Status,Note
+DEMO-01,Key fob,0000000042,000000002A,EM410x,Read,Synthetic demo record only
+DEMO-02,Wristband,0000000175,00000000AF,EM410x,Read,Synthetic demo record only
+DEMO-03,Adhesive label,0000002035,00000007F3,EM410x,Read,Synthetic demo record only
+DEMO-04,Disc tag,,,,No readable ID,Synthetic demo record only

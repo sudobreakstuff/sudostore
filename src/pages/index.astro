@@ -70,6 +70,41 @@ const latestLearn = (await getCollection("learn", ({ data }) => !data.draft))
     </section>
   )}
 
+  <!-- RFID batch scanning -->
+  <section class="border-b border-edge">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <a
+        href={`${BASE}store/rfid-card-and-key-fob-scanning/`}
+        class="group grid gap-6 rounded-lg border border-edge bg-panel p-6 transition-colors hover:border-neon/60 md:grid-cols-[1.25fr_1fr] md:items-center"
+      >
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-neon-dim">
+            <span class="text-red">$</span> ./rfid-batch-scan
+          </p>
+          <h2 class="mt-2 font-display text-2xl font-bold tracking-tight text-ink transition-colors group-hover:text-neon">
+            Your tags. One CSV.
+          </h2>
+          <p class="mt-2 max-w-xl text-sm leading-relaxed text-ink-dim">
+            Send us your 125 kHz EM410x cards, fobs, wristbands or labels. We read the IDs and return a numbered CSV — duplicates and unreadable tags flagged.
+          </p>
+          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-neon">
+            See the batch scanning service
+            <Icon name="lucide:arrow-right" class="h-4 w-4" />
+          </span>
+        </div>
+        <div class="rounded-md border border-edge bg-night p-4 font-mono text-xs">
+          <p class="text-ink-faint">sudostore-rfid-demo.csv</p>
+          <div class="mt-3 space-y-1.5">
+            <p><span class="text-neon">0000000042</span> <span class="text-ink-faint">EM410x · key fob</span></p>
+            <p><span class="text-neon">0000000175</span> <span class="text-ink-faint">EM410x · wristband</span></p>
+            <p><span class="text-neon">0000002035</span> <span class="text-ink-faint">EM410x · label</span></p>
+          </div>
+          <p class="mt-3 text-[10px] uppercase tracking-widest text-ink-faint">Synthetic demo data</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
   <!-- Categories -->
   <section class="border-b border-edge bg-night/50">
     <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">

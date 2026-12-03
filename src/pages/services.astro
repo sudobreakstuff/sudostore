@@ -4,7 +4,7 @@ import { Icon } from "astro-icon/components";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import OrderButton from "../components/OrderButton.astro";
 import { formatPrice } from "../lib/format";
-import { SITE, contactLink } from "../lib/site";
+import { BASE, SITE, contactLink, rfidQuoteLink } from "../lib/site";
 
 const services = (await getCollection("products", ({ data }) => data.category === "software-services"))
   .sort((a, b) => a.data.title.localeCompare(b.data.title));
@@ -39,7 +39,9 @@ const steps = [
         <div class="flex flex-col rounded-lg border border-edge bg-panel p-6 transition-colors hover:border-neon/60">
           <div class="flex items-start justify-between gap-4">
             <div>
-              <h2 class="font-display text-xl font-semibold text-ink">{s.data.title}</h2>
+              <h2 class="font-display text-xl font-semibold text-ink">
+                <a href={`${BASE}store/${s.id}/`} class="transition-colors hover:text-neon">{s.data.title}</a>
+              </h2>
               <p class="mt-1 font-mono text-sm text-red">{formatPrice(s.data.price, s.data.priceNote)}</p>
             </div>
             <Icon name="lucide:terminal" class="h-5 w-5 shrink-0 text-neon-dim" />
@@ -55,8 +57,25 @@ const steps = [
               ))}
             </ul>
           )}
-          <div class="mt-5 border-t border-edge pt-5">
-            <OrderButton product={s.data.title} variant="outline" />
+          <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-edge pt-5">
+            {s.id === "rfid-card-and-key-fob-scanning" ? (
+              <a
+                href={rfidQuoteLink()}
+                class="inline-flex items-center gap-2 rounded bg-neon px-5 py-2.5 text-sm font-semibold text-void transition-colors hover:bg-neon-bright"
+              >
+                <Icon name="lucide:mail" class="h-4 w-4" />
+                Request a batch quote
+              </a>
+            ) : (
+              <OrderButton product={s.data.title} variant="outline" />
+            )}
+            <a
+              href={`${BASE}store/${s.id}/`}
+              class="inline-flex items-center gap-1 text-sm text-ink-dim transition-colors hover:text-neon"
+            >
+              Details
+              <Icon name="lucide:arrow-right" class="h-4 w-4" />
+            </a>
           </div>
         </div>
       ))}

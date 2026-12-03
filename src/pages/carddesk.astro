@@ -1,0 +1,664 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { Icon } from "astro-icon/components";
+import { BASE, rfidQuoteLink } from "../lib/site";
+
+const quoteLink = rfidQuoteLink();
+---
+
+<BaseLayout
+  title="Carddesk demo"
+  description="Try a simulated Carddesk RFID workspace — scan synthetic tags, edit labels and notes, search the library and export a CSV. No reader or hardware needed."
+>
+  <section class="grid-bg border-b border-edge">
+    <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a
+          href={`${BASE}store/rfid-card-and-key-fob-scanning/`}
+          class="inline-flex items-center gap-1.5 text-sm text-ink-dim hover:text-neon"
+        >
+          <Icon name="lucide:arrow-left" class="h-4 w-4" />
+          Back to RFID batch scanning
+        </a>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-neon/40 bg-neon/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-neon">
+          <span class="h-1.5 w-1.5 rounded-full bg-current pulse-soft"></span>
+          Interactive demo · synthetic data
+        </span>
+      </div>
+
+      <h1 class="mt-6 font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+        Carddesk <span class="text-neon glow">demo</span>
+      </h1>
+      <p class="mt-3 max-w-2xl text-lg leading-relaxed text-ink-dim">
+        A clickable preview of the Carddesk workspace. Scan simulated tags, edit labels and notes, search the library, and export a real CSV. No reader or hardware required.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div class="overflow-hidden rounded-lg border border-edge bg-void shadow-2xl shadow-black/30">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-edge bg-panel px-4 py-3">
+        <div class="flex items-center gap-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-red"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-neon-dim"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-edge-bright"></span>
+          <span class="ml-2 font-mono text-[11px] text-ink-faint">carddesk / demo workspace</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-neon/40 bg-neon/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest text-neon">
+            <span class="h-1.5 w-1.5 rounded-full bg-current pulse-soft"></span>
+            Demo mode
+          </span>
+          <button
+            id="reset-demo"
+            type="button"
+            class="rounded border border-edge px-2.5 py-1 font-mono text-[11px] text-ink-dim transition-colors hover:border-neon hover:text-neon"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-[220px_minmax(0,1fr)_270px]">
+        <aside class="border-b border-edge bg-night/40 p-4 lg:border-b-0 lg:border-r">
+          <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint">Device &amp; scanning</p>
+          <div class="mt-3 flex items-center gap-2 text-sm text-ink-dim">
+            <span class="h-2 w-2 rounded-full bg-neon pulse-soft"></span>
+            Demo reader ready
+          </div>
+
+          <button
+            id="scan-card"
+            type="button"
+            class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded bg-neon px-3 py-2 text-sm font-semibold text-void transition-colors hover:bg-neon-bright"
+          >
+            <Icon name="lucide:scan-line" class="h-4 w-4" />
+            Scan card
+          </button>
+          <button
+            id="auto-scan"
+            type="button"
+            class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded border border-edge px-3 py-2 text-sm font-semibold text-ink-dim transition-colors hover:border-neon hover:text-neon"
+          >
+            <Icon name="lucide:play" class="h-4 w-4" />
+            Start auto scan
+          </button>
+          <p class="mt-3 text-[11px] leading-relaxed text-ink-faint">
+            Simulated scans add safe demo records. No USB device is used.
+          </p>
+
+          <div class="mt-5 border-t border-edge pt-4">
+            <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint">Tools</p>
+            <button
+              type="button"
+              disabled
+              class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded border border-edge px-3 py-2 text-sm text-ink-faint opacity-60"
+            >
+              Device tools
+            </button>
+            <button
+              type="button"
+              disabled
+              class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded border border-edge px-3 py-2 text-sm text-ink-faint opacity-60"
+            >
+              Write EM410x card…
+            </button>
+            <p class="mt-2 text-[10px] leading-relaxed text-ink-faint">Writing is not part of this demo.</p>
+          </div>
+        </aside>
+
+        <main class="min-w-0 p-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-md border border-edge bg-panel p-3">
+              <p class="font-mono text-[10px] uppercase tracking-widest text-ink-faint">Last card number</p>
+              <p id="last-number" class="mt-1 font-mono text-lg font-bold text-neon">0000000001</p>
+            </div>
+            <div class="rounded-md border border-edge bg-panel p-3 text-right">
+              <p class="font-mono text-[10px] uppercase tracking-widest text-ink-faint">In library</p>
+              <p id="library-count" class="mt-1 font-mono text-2xl font-bold leading-none text-ink">5</p>
+            </div>
+          </div>
+
+          <div class="mt-3 overflow-hidden rounded-md border border-edge bg-panel">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-edge px-3 py-2.5">
+              <h2 class="font-display text-base font-semibold text-ink">Card library</h2>
+              <div class="flex items-center gap-2">
+                <button
+                  id="undo"
+                  type="button"
+                  disabled
+                  class="rounded border border-edge px-2 py-1 font-mono text-[11px] text-ink-faint transition-colors enabled:hover:border-neon enabled:hover:text-neon disabled:opacity-40"
+                >
+                  Undo
+                </button>
+                <button
+                  id="redo"
+                  type="button"
+                  disabled
+                  class="rounded border border-edge px-2 py-1 font-mono text-[11px] text-ink-faint transition-colors enabled:hover:border-neon enabled:hover:text-neon disabled:opacity-40"
+                >
+                  Redo
+                </button>
+              </div>
+            </div>
+
+            <div class="border-b border-edge px-3 py-2.5">
+              <input
+                id="search"
+                type="search"
+                placeholder="Search numbers, labels or notes"
+                class="w-full rounded border border-edge bg-void px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-neon focus:outline-none"
+              />
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[430px] text-left text-xs">
+                <thead class="border-b border-edge bg-night/60 font-mono text-[10px] uppercase tracking-widest text-ink-faint">
+                  <tr>
+                    <th class="px-3 py-2.5 font-medium">Card number</th>
+                    <th class="px-3 py-2.5 font-medium">Label / HEX ID</th>
+                  </tr>
+                </thead>
+                <tbody id="library-body" class="divide-y divide-edge"></tbody>
+              </table>
+              <div id="empty-state" class="hidden p-6 text-center text-sm text-ink-faint">
+                No cards match that search.
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 border-t border-edge px-3 py-2.5">
+              <label class="inline-flex cursor-pointer items-center gap-1.5 rounded border border-edge px-2.5 py-1.5 text-xs text-ink-dim transition-colors hover:border-neon hover:text-neon">
+                <Icon name="lucide:upload" class="h-3.5 w-3.5" />
+                Import CSV
+                <input id="import-file" type="file" accept=".csv,text/csv" class="sr-only" />
+              </label>
+              <button
+                id="export-csv"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded border border-neon/40 bg-neon/10 px-2.5 py-1.5 text-xs font-semibold text-neon transition-colors hover:bg-neon hover:text-void"
+              >
+                <Icon name="lucide:download" class="h-3.5 w-3.5" />
+                Export CSV
+              </button>
+            </div>
+          </div>
+        </main>
+
+        <aside class="border-t border-edge bg-night/40 p-4 lg:border-l lg:border-t-0">
+          <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint">Card details</p>
+          <div id="details-empty" class="mt-4 text-sm leading-relaxed text-ink-faint">
+            Select a card to edit its label and notes.
+          </div>
+          <div id="details" class="mt-3 hidden">
+            <p class="font-mono text-[10px] uppercase tracking-widest text-ink-faint">Card number</p>
+            <p id="detail-number" class="mt-1 font-mono text-lg font-bold text-neon"></p>
+            <p class="mt-3 font-mono text-[10px] uppercase tracking-widest text-ink-faint">HEX</p>
+            <p id="detail-hex" class="mt-1 font-mono text-sm text-ink-dim"></p>
+
+            <label for="detail-label" class="mt-4 block font-mono text-[10px] uppercase tracking-widest text-ink-faint">
+              Label / assigned to
+            </label>
+            <input
+              id="detail-label"
+              type="text"
+              class="mt-1 w-full rounded border border-edge bg-void px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-neon focus:outline-none"
+              placeholder="Label or assigned to"
+            />
+
+            <label for="detail-notes" class="mt-3 block font-mono text-[10px] uppercase tracking-widest text-ink-faint">
+              Notes
+            </label>
+            <textarea
+              id="detail-notes"
+              rows="3"
+              class="mt-1 w-full resize-y rounded border border-edge bg-void px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-neon focus:outline-none"
+              placeholder="Notes"
+            ></textarea>
+
+            <p id="detail-scanned" class="mt-3 font-mono text-[10px] text-ink-faint"></p>
+            <p id="save-status" class="mt-2 font-mono text-[10px] text-neon">Details saved</p>
+
+            <button
+              id="copy-number"
+              type="button"
+              class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded border border-edge px-3 py-2 text-sm text-ink-dim transition-colors hover:border-neon hover:text-neon"
+            >
+              <Icon name="lucide:copy" class="h-4 w-4" />
+              Copy card number
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="border-t border-edge p-4">
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-faint">Live activity</p>
+          <span class="rounded border border-edge bg-night px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ink-faint">Demo</span>
+        </div>
+        <div
+          id="activity"
+          aria-live="polite"
+          class="mt-2 h-28 overflow-y-auto rounded border border-edge bg-void p-2 font-mono text-[11px] leading-relaxed text-ink-dim"
+        ></div>
+      </div>
+    </div>
+
+    <p class="mt-3 font-mono text-[11px] leading-relaxed text-ink-faint">
+      Synthetic demo data only. This page does not connect to a Proxmark3 or read real tags. Files you import stay in your browser.
+    </p>
+  </section>
+
+  <section class="border-t border-edge bg-night/50">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div class="grid gap-5 md:grid-cols-2">
+        <div class="rounded-lg border border-edge bg-panel p-6">
+          <p class="font-mono text-xs uppercase tracking-widest text-neon-dim">
+            <span class="text-red">$</span> ./real-batch
+          </p>
+          <h2 class="mt-2 font-display text-2xl font-bold text-ink">Have a real batch?</h2>
+          <p class="mt-2 text-sm leading-relaxed text-ink-dim">
+            Send us your 125 kHz EM410x tags and we will return a numbered CSV — no reader or software setup needed.
+          </p>
+          <a
+            href={quoteLink}
+            class="mt-5 inline-flex items-center gap-2 rounded bg-neon px-5 py-2.5 text-sm font-semibold text-void transition-colors hover:bg-neon-bright"
+          >
+            <Icon name="lucide:mail" class="h-4 w-4" />
+            Request a batch quote
+          </a>
+        </div>
+        <div class="rounded-lg border border-edge bg-panel p-6">
+          <p class="font-mono text-xs uppercase tracking-widest text-neon-dim">
+            <span class="text-red">$</span> ./desktop-app
+          </p>
+          <h2 class="mt-2 font-display text-2xl font-bold text-ink">Want the desktop app?</h2>
+          <p class="mt-2 text-sm leading-relaxed text-ink-dim">
+            The full Carddesk app runs locally with a Proxmark3 for scanning, writing and the complete card library. This demo shows the workspace without the hardware.
+          </p>
+          <a
+            href={`${BASE}store/rfid-card-and-key-fob-scanning/`}
+            class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-neon hover:text-neon-bright"
+          >
+            Read about the scanning service
+            <Icon name="lucide:arrow-right" class="h-4 w-4" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const initialCards = [
+    { id: 1, number: "0000000001", hex: "0000000001", label: "Demo fob 01", notes: "Sample record for website screenshot", type: "EM410x", scanned: "2026-12-03 15:48" },
+    { id: 2, number: "0000000002", hex: "0000000002", label: "Demo card 02", notes: "", type: "EM410x", scanned: "2026-12-03 15:47" },
+    { id: 3, number: "0000000003", hex: "0000000003", label: "Wristband 03", notes: "", type: "EM410x", scanned: "2026-12-03 15:45" },
+    { id: 4, number: "0000000004", hex: "0000000004", label: "Sticker 04", notes: "", type: "EM410x", scanned: "2026-12-03 15:43" },
+    { id: 5, number: "0000000005", hex: "0000000005", label: "Disc tag 05", notes: "", type: "EM410x", scanned: "2026-12-03 15:41" },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  const now = () => new Date().toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" });
+  const escapeHtml = (value) =>
+    String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+
+  let cards = clone(initialCards);
+  let selectedId = 1;
+  let lastNumber = cards[0].number;
+  let nextId = 6;
+  let undoStack = [];
+  let redoStack = [];
+  let autoTimer = null;
+  let editSnapshot = null;
+  let activity = [];
+
+  const libraryBody = $("library-body");
+  const emptyState = $("empty-state");
+  const searchInput = $("search");
+  const countEl = $("library-count");
+  const lastNumberEl = $("last-number");
+  const details = $("details");
+  const detailsEmpty = $("details-empty");
+  const detailNumber = $("detail-number");
+  const detailHex = $("detail-hex");
+  const detailLabel = $("detail-label");
+  const detailNotes = $("detail-notes");
+  const detailScanned = $("detail-scanned");
+  const saveStatus = $("save-status");
+  const activityEl = $("activity");
+  const undoBtn = $("undo");
+  const redoBtn = $("redo");
+  const autoBtn = $("auto-scan");
+
+  function log(message) {
+    activity.unshift(`[${new Date().toLocaleTimeString("en-ZA", { hour12: false })}] ${message}`);
+    activity = activity.slice(0, 30);
+    activityEl.innerHTML = activity.map((line) => `<div>${escapeHtml(line)}</div>`).join("");
+  }
+
+  function pushHistory(snapshot) {
+    undoStack.push(clone(snapshot));
+    if (undoStack.length > 50) undoStack.shift();
+    redoStack = [];
+    renderButtons();
+  }
+
+  function renderButtons() {
+    undoBtn.disabled = undoStack.length === 0;
+    redoBtn.disabled = redoStack.length === 0;
+  }
+
+  function filteredCards() {
+    const term = searchInput.value.trim().toLowerCase();
+    if (!term) return cards;
+    return cards.filter((card) =>
+      [card.number, card.hex, card.label, card.notes, card.type].join(" ").toLowerCase().includes(term)
+    );
+  }
+
+  function renderLibrary() {
+    const rows = filteredCards();
+    countEl.textContent = String(cards.length);
+    lastNumberEl.textContent = lastNumber || "—";
+    libraryBody.innerHTML = rows
+      .map((card) => {
+        const active = card.id === selectedId;
+        const label = card.label ? escapeHtml(card.label) : "Unlabeled";
+        const hex = card.hex ? escapeHtml(card.hex) : "—";
+        const number = card.number ? escapeHtml(card.number) : "—";
+        return `
+          <tr data-id="${card.id}" tabindex="0" class="cursor-pointer border-l-2 transition-colors ${active ? "border-neon bg-neon/10" : "border-transparent hover:bg-night/60"}">
+            <td class="px-3 py-2.5 font-mono text-sm ${card.number ? "text-neon" : "text-red"}">${number}</td>
+            <td class="px-3 py-2.5">
+              <span class="block text-ink">${label}</span>
+              <span class="mt-0.5 block font-mono text-[10px] text-ink-faint">${hex} · ${escapeHtml(card.type)}</span>
+            </td>
+          </tr>`;
+      })
+      .join("");
+    emptyState.classList.toggle("hidden", rows.length > 0);
+    libraryBody.querySelectorAll("tr").forEach((row) => {
+      const select = () => {
+        selectedId = Number(row.dataset.id);
+        renderLibrary();
+        renderDetails();
+      };
+      row.addEventListener("click", select);
+      row.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          select();
+        }
+      });
+    });
+  }
+
+  function selectedCard() {
+    return cards.find((card) => card.id === selectedId) ?? null;
+  }
+
+  function renderDetails() {
+    const card = selectedCard();
+    if (!card) {
+      details.classList.add("hidden");
+      detailsEmpty.classList.remove("hidden");
+      return;
+    }
+    details.classList.remove("hidden");
+    detailsEmpty.classList.add("hidden");
+    detailNumber.textContent = card.number || "No readable ID";
+    detailNumber.className = `mt-1 font-mono text-lg font-bold ${card.number ? "text-neon" : "text-red"}`;
+    detailHex.textContent = card.hex || "—";
+    detailLabel.value = card.label;
+    detailNotes.value = card.notes;
+    detailScanned.textContent = `Scanned: ${card.scanned}`;
+    saveStatus.textContent = "Details saved";
+  }
+
+  function renderAll() {
+    renderLibrary();
+    renderDetails();
+    renderButtons();
+  }
+
+  function addScannedCard() {
+    const number = String(nextId).padStart(10, "0");
+    nextId += 1;
+    pushHistory(cards);
+    const card = {
+      id: Date.now(),
+      number,
+      hex: number,
+      label: "",
+      notes: "",
+      type: "EM410x",
+      scanned: now(),
+    };
+    cards.unshift(card);
+    selectedId = card.id;
+    lastNumber = number;
+    log(`Scanned ${number} (EM410x)`);
+    renderAll();
+  }
+
+  function stopAutoScan() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    autoBtn.innerHTML = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>Start auto scan';
+    autoBtn.className = "mt-2 inline-flex w-full items-center justify-center gap-2 rounded border border-edge px-3 py-2 text-sm font-semibold text-ink-dim transition-colors hover:border-neon hover:text-neon";
+  }
+
+  function toggleAutoScan() {
+    if (autoTimer) {
+      stopAutoScan();
+      log("Auto scan stopped.");
+      return;
+    }
+    log("Auto scan started — adding a simulated tag every second.");
+    autoBtn.innerHTML = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12"></rect></svg>Stop auto scan';
+    autoBtn.className = "mt-2 inline-flex w-full items-center justify-center gap-2 rounded border border-red bg-red/10 px-3 py-2 text-sm font-semibold text-red transition-colors hover:bg-red hover:text-void";
+    autoTimer = setInterval(addScannedCard, 1200);
+  }
+
+  function parseCsv(text) {
+    const rows = [];
+    let row = [];
+    let field = "";
+    let quoted = false;
+    for (let i = 0; i < text.length; i += 1) {
+      const char = text[i];
+      if (quoted) {
+        if (char === '"') {
+          if (text[i + 1] === '"') {
+            field += '"';
+            i += 1;
+          } else {
+            quoted = false;
+          }
+        } else {
+          field += char;
+        }
+      } else if (char === '"') {
+        quoted = true;
+      } else if (char === ",") {
+        row.push(field);
+        field = "";
+      } else if (char === "\n") {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+      } else if (char !== "\r") {
+        field += char;
+      }
+    }
+    if (field || row.length) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows.filter((cells) => cells.some((cell) => cell.trim() !== ""));
+  }
+
+  function importCsv(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rows = parseCsv(String(reader.result ?? ""));
+      if (rows.length < 2) {
+        log("Import skipped — the file has no data rows.");
+        return;
+      }
+      const headers = rows[0].map((header) => header.trim().toLowerCase());
+      const index = (names) => headers.findIndex((header) => names.includes(header));
+      const cardIndex = index(["card number", "cardnumber", "number", "id"]);
+      const hexIndex = index(["hex id", "hex", "hexid"]);
+      const labelIndex = index(["label", "batch label", "assigned to"]);
+      const notesIndex = index(["note", "notes", "comment"]);
+      const typeIndex = index(["type", "tag type"]);
+      const statusIndex = index(["status"]);
+      const imported = [];
+      rows.slice(1).forEach((cells) => {
+        const number = (cardIndex >= 0 ? cells[cardIndex] : "").trim();
+        const hex = (hexIndex >= 0 ? cells[hexIndex] : "").trim();
+        const label = (labelIndex >= 0 ? cells[labelIndex] : "").trim();
+        const notes = (notesIndex >= 0 ? cells[notesIndex] : "").trim();
+        const type = (typeIndex >= 0 ? cells[typeIndex] : "").trim() || "EM410x";
+        const status = (statusIndex >= 0 ? cells[statusIndex] : "").trim();
+        if (!number && !hex && !label && !status) return;
+        imported.push({
+          id: Date.now() + imported.length,
+          number,
+          hex,
+          label,
+          notes: notes || status,
+          type,
+          scanned: "Imported",
+        });
+      });
+      if (!imported.length) {
+        log("Import skipped — no usable rows found.");
+        return;
+      }
+      pushHistory(cards);
+      cards = [...imported, ...cards];
+      selectedId = imported[0].id;
+      lastNumber = imported[0].number || lastNumber;
+      log(`Imported ${imported.length} record${imported.length === 1 ? "" : "s"} from ${file.name}.`);
+      renderAll();
+    };
+    reader.onerror = () => log("Could not read that file.");
+    reader.readAsText(file);
+  }
+
+  function csvCell(value) {
+    const text = String(value ?? "");
+    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  }
+
+  function exportCsv() {
+    const header = ["Batch label", "Tag shape", "Card Number", "HEX ID", "Type", "Status", "Note"];
+    const rows = cards.map((card) => [
+      card.label || `DEMO-${String(card.id).slice(-3)}`,
+      "Card",
+      card.number,
+      card.hex,
+      card.type,
+      card.number ? "Read" : "No readable ID",
+      card.notes,
+    ]);
+    const csv = [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "carddesk-demo-export.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(link.href);
+    log(`Exported ${cards.length} record${cards.length === 1 ? "" : "s"} to carddesk-demo-export.csv.`);
+  }
+
+  function undo() {
+    const previous = undoStack.pop();
+    if (!previous) return;
+    redoStack.push(clone(cards));
+    cards = previous;
+    selectedId = cards[0]?.id ?? null;
+    log("Undo.");
+    renderAll();
+  }
+
+  function redo() {
+    const next = redoStack.pop();
+    if (!next) return;
+    undoStack.push(clone(cards));
+    cards = next;
+    selectedId = cards[0]?.id ?? null;
+    log("Redo.");
+    renderAll();
+  }
+
+  function reset() {
+    stopAutoScan();
+    cards = clone(initialCards);
+    selectedId = 1;
+    lastNumber = cards[0].number;
+    nextId = 6;
+    undoStack = [];
+    redoStack = [];
+    activity = [];
+    log("Demo reset. Loaded 5 synthetic records.");
+    renderAll();
+  }
+
+  $("scan-card").addEventListener("click", addScannedCard);
+  autoBtn.addEventListener("click", toggleAutoScan);
+  $("export-csv").addEventListener("click", exportCsv);
+  $("import-file").addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    if (file) importCsv(file);
+    event.target.value = "";
+  });
+  $("reset-demo").addEventListener("click", reset);
+  undoBtn.addEventListener("click", undo);
+  redoBtn.addEventListener("click", redo);
+  searchInput.addEventListener("input", renderLibrary);
+
+  detailLabel.addEventListener("focus", () => { editSnapshot = clone(cards); });
+  detailNotes.addEventListener("focus", () => { editSnapshot = clone(cards); });
+  detailLabel.addEventListener("input", () => {
+    const card = selectedCard();
+    if (card) { card.label = detailLabel.value; renderLibrary(); }
+  });
+  detailNotes.addEventListener("input", () => {
+    const card = selectedCard();
+    if (card) { card.notes = detailNotes.value; }
+  });
+  [detailLabel, detailNotes].forEach((field) => {
+    field.addEventListener("change", () => {
+      if (editSnapshot) {
+        pushHistory(editSnapshot);
+        editSnapshot = null;
+      }
+      saveStatus.textContent = "Details saved";
+    });
+  });
+
+  $("copy-number").addEventListener("click", async () => {
+    const card = selectedCard();
+    if (!card?.number) return;
+    try {
+      await navigator.clipboard.writeText(card.number);
+      saveStatus.textContent = "Card number copied.";
+      log(`Copied ${card.number} to the clipboard.`);
+    } catch {
+      saveStatus.textContent = "Copy failed — select the number manually.";
+    }
+  });
+
+  log("Demo workspace ready. No hardware connected.");
+  log("Loaded 5 synthetic records.");
+  renderAll();
+</script>

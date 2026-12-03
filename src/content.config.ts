@@ -20,6 +20,7 @@ const products = defineCollection({
         "diy-kits",
       ]),
       status: z.enum(["in-stock", "made-to-order", "pre-order", "sold-out"]).default("in-stock"),
+      layout: z.enum(["default", "rfid-scanning"]).default("default"),
       featured: z.boolean().default(false),
       newArrivals: z.boolean().default(false),
       specs: z.array(z.string()).default([]),

@@ -1,0 +1,424 @@
+---
+import { Icon } from "astro-icon/components";
+import type { CollectionEntry } from "astro:content";
+import { BASE, rfidQuoteLink, waLink } from "../lib/site";
+
+interface Props {
+  product: CollectionEntry<"products">;
+  gallery: { full: string; thumb: string }[];
+}
+
+const { product, gallery } = Astro.props;
+const { title, tagline, priceNote } = product.data;
+
+const quoteLink = rfidQuoteLink();
+const whatsappLink = waLink(
+  "Hi! I'd like a quote for RFID tag scanning. I can share the quantity, tag type and a blank CSV template if I have one."
+);
+const sampleCsv = `${BASE}samples/sudostore-rfid-demo.csv`;
+
+const tagShapes = [
+  { icon: "lucide:credit-card", label: "Cards", note: "Flat or clamshell" },
+  { icon: "lucide:key-round", label: "Key fobs", note: "Standard fobs" },
+  { icon: "lucide:watch", label: "Wristbands", note: "Silicone bands" },
+  { icon: "lucide:sticker", label: "Stickers", note: "Adhesive labels" },
+  { icon: "lucide:disc-3", label: "Disc tags", note: "Round tags" },
+];
+
+const steps = [
+  {
+    icon: "lucide:clipboard-check",
+    title: "Check a sample",
+    text: "Send one tag from the batch. We confirm the chip type and whether we can read it before quoting the rest.",
+  },
+  {
+    icon: "lucide:scan-line",
+    title: "Scan and number the batch",
+    text: "We read each tag's ID and number the rows to match your batch or your software's import template.",
+  },
+  {
+    icon: "lucide:file-spreadsheet",
+    title: "Deliver a CSV",
+    text: "One row per tag. Duplicate and unreadable IDs are flagged, so your admin can import with confidence.",
+  },
+];
+
+const demoRows = [
+  { batch: "DEMO-01", shape: "Key fob", id: "0000000042", hex: "000000002A", status: "Read" },
+  { batch: "DEMO-02", shape: "Wristband", id: "0000000175", hex: "00000000AF", status: "Read" },
+  { batch: "DEMO-03", shape: "Adhesive label", id: "0000002035", hex: "00000007F3", status: "Read" },
+  { batch: "DEMO-04", shape: "Disc tag", id: "—", hex: "—", status: "No readable ID" },
+];
+
+const faqs = [
+  {
+    q: "Can you clone, program or erase cards?",
+    a: "No. This is a read-only ID scanning service. We do not write to tags, clone them, erase them or change access permissions.",
+  },
+  {
+    q: "Will my tags work?",
+    a: "We can scan compatible 125 kHz EM410x cards, key fobs, wristbands, adhesive labels and disc tags. The shape alone does not confirm the chip inside, so we check a sample before quoting a batch. Other frequencies and formats are not part of this service.",
+  },
+  {
+    q: "How should I import the CSV?",
+    a: "Keep the ID columns as text when you import the file. Spreadsheet apps often turn a numeric ID into a number and drop the leading zeros. The sample CSV shows the columns we deliver.",
+  },
+  {
+    q: "What happens if a tag cannot be read?",
+    a: "It gets a row in the CSV with a status of No readable ID instead of a made-up number. Duplicate IDs are flagged too, so you can decide what to do with them.",
+  },
+  {
+    q: "How is the batch priced?",
+    a: "It is quoted per batch. Quantity and tag type affect the price, and we confirm the quote after the sample compatibility check.",
+  },
+  {
+    q: "Do you need access to my system?",
+    a: "No. We only need the tags, the quantity, the tag type or system they belong to, and a blank CSV import template if your software has one. Never send logins, staff names or live card IDs.",
+  },
+];
+---
+
+<section class="grid-bg border-b border-edge">
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <a href={`${BASE}store/`} class="inline-flex items-center gap-1.5 text-sm text-ink-dim hover:text-neon">
+      <Icon name="lucide:arrow-left" class="h-4 w-4" />
+      Back to store
+    </a>
+
+    <div class="mt-7 grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:items-center">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-neon-dim">
+          RFID ID scanning service
+        </p>
+        <h1 class="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl">
+          Your tags. <span class="text-neon glow">One CSV.</span>
+        </h1>
+        <p class="mt-4 max-w-xl text-lg leading-relaxed text-ink-dim">
+          RFID batch scanning for installers and admins. Send us your compatible 125 kHz EM410x tags and get the IDs back in a numbered CSV.
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href={quoteLink}
+            class="inline-flex items-center gap-2 rounded bg-neon px-6 py-3 text-sm font-semibold text-void transition-colors hover:bg-neon-bright"
+          >
+            <Icon name="lucide:mail" class="h-4 w-4" />
+            Request a batch quote
+          </a>
+          <a
+            href={`${BASE}carddesk/`}
+            class="inline-flex items-center gap-2 rounded border border-edge px-5 py-2.5 text-sm font-semibold text-ink-dim transition-colors hover:border-neon hover:text-neon"
+          >
+            <Icon name="lucide:play" class="h-4 w-4" />
+            Try the demo
+          </a>
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-2 px-2 py-2.5 text-sm text-ink-dim transition-colors hover:text-neon"
+          >
+            <Icon name="lucide:message-circle" class="h-4 w-4" />
+            WhatsApp instead
+          </a>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-ink-faint">
+          <span class="text-red">{priceNote}</span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-neon pulse-soft"></span>
+            Sample check before processing
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <Icon name="lucide:shield-check" class="h-3.5 w-3.5 text-neon-dim" />
+            Read-only scanning
+          </span>
+        </div>
+      </div>
+
+      <figure>
+        <div class="overflow-hidden rounded-lg border border-edge bg-night shadow-2xl shadow-black/30">
+          <div class="flex items-center gap-2 border-b border-edge px-4 py-3">
+            <span class="h-2.5 w-2.5 rounded-full bg-red"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-neon-dim"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-edge-bright"></span>
+            <span class="ml-2 font-mono text-[11px] text-ink-faint">carddesk / demo data</span>
+          </div>
+          {gallery[0] && (
+            <img
+              src={gallery[0].full}
+              alt="Carddesk showing a demo card library with sample RFID records"
+              class="w-full"
+              loading="eager"
+            />
+          )}
+        </div>
+        <figcaption class="mt-2 font-mono text-xs text-ink-faint">
+          Carddesk shown with demo data. Synthetic records — no live card IDs.
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="border-b border-edge">
+  <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
+          <span class="text-red">$</span> ./compatible-tags
+        </h2>
+        <p class="mt-2 font-display text-2xl font-bold tracking-tight text-ink">
+          125 kHz EM410x, in whatever shape your building uses.
+        </p>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-neon/40 bg-neon/10 px-3 py-1 font-mono text-xs text-neon">
+        <span class="h-1.5 w-1.5 rounded-full bg-current pulse-soft"></span>
+        Read-only ID scan
+      </span>
+    </div>
+
+    <div class="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      {tagShapes.map((shape) => (
+        <div class="rounded-lg border border-edge bg-panel p-4 transition-colors hover:border-neon/50">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-edge bg-night text-neon">
+            <Icon name={shape.icon} class="h-5 w-5" />
+          </span>
+          <p class="mt-3 font-display text-sm font-semibold text-ink">{shape.label}</p>
+          <p class="mt-0.5 font-mono text-[11px] text-ink-faint">{shape.note}</p>
+        </div>
+      ))}
+    </div>
+
+    <p class="mt-5 max-w-3xl text-sm leading-relaxed text-ink-dim">
+      Shape alone does not tell you which chip is inside. Send a sample and we will confirm compatibility before quoting the full batch. If a tag has no readable ID — or is not compatible — we flag it in the CSV.
+    </p>
+  </div>
+</section>
+
+<section class="border-b border-edge bg-night/50">
+  <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
+      <span class="text-red">$</span> ./process
+    </h2>
+    <div class="mt-7 grid gap-4 md:grid-cols-3">
+      {steps.map((step, i) => (
+        <div class="rounded-lg border border-edge bg-panel p-6">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-neon">0{i + 1}</span>
+            <Icon name={step.icon} class="h-5 w-5 text-neon-dim" />
+          </div>
+          <h3 class="mt-5 font-display text-lg font-semibold text-ink">{step.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-dim">{step.text}</p>
+        </div>
+      ))}
+    </div>
+    <p class="mt-5 flex items-start gap-2 text-sm text-ink-dim">
+      <Icon name="lucide:check" class="mt-0.5 h-4 w-4 shrink-0 text-neon" />
+      The sample check happens before we quote, so there are no surprises about compatibility or price.
+    </p>
+  </div>
+</section>
+
+<section class="border-b border-edge">
+  <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div class="grid gap-8 lg:grid-cols-[0.9fr_1.2fr] lg:items-start">
+      <div>
+        <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
+          <span class="text-red">$</span> ./sample-csv
+        </h2>
+        <p class="mt-2 font-display text-2xl font-bold tracking-tight text-ink">
+          A CSV you can import, not a spreadsheet to clean up.
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-ink-dim">
+          Every row is numbered to match the batch. Duplicates and unreadable tags are marked in the status column. Keep the ID columns as text when you import — that keeps leading zeros intact.
+        </p>
+
+        <ul class="mt-5 space-y-2">
+          {[
+            "One row per tag, numbered to the batch",
+            "Card number, HEX ID and tag type columns",
+            "Duplicate and unreadable IDs flagged",
+            "Works with a blank import template if you have one",
+          ].map((item) => (
+            <li class="flex items-start gap-2 text-sm text-ink-dim">
+              <Icon name="lucide:check" class="mt-0.5 h-4 w-4 shrink-0 text-neon" />
+              {item}
+            </li>
+          ))}
+        </ul>
+
+        <a
+          href={sampleCsv}
+          download
+          class="mt-6 inline-flex items-center gap-2 rounded border border-neon bg-neon/10 px-5 py-2.5 text-sm font-semibold text-neon transition-colors hover:bg-neon hover:text-void"
+        >
+          <Icon name="lucide:download" class="h-4 w-4" />
+          Download sample CSV
+        </a>
+        <p class="mt-2 font-mono text-[11px] text-ink-faint">
+          Synthetic demo data only. No live card IDs.
+        </p>
+      </div>
+
+      <div class="overflow-hidden rounded-lg border border-edge bg-panel">
+        <div class="flex items-center justify-between gap-3 border-b border-edge px-4 py-3">
+          <span class="font-mono text-xs text-ink-dim">sudostore-rfid-demo.csv</span>
+          <span class="rounded border border-edge bg-night px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ink-faint">
+            synthetic
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[560px] text-left font-mono text-xs">
+            <thead class="border-b border-edge bg-night/60 text-[10px] uppercase tracking-widest text-ink-faint">
+              <tr>
+                <th class="px-4 py-3 font-medium">Batch</th>
+                <th class="px-4 py-3 font-medium">Shape</th>
+                <th class="px-4 py-3 font-medium">Card Number</th>
+                <th class="px-4 py-3 font-medium">HEX ID</th>
+                <th class="px-4 py-3 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-edge">
+              {demoRows.map((row) => (
+                <tr>
+                  <td class="px-4 py-3 text-ink-dim">{row.batch}</td>
+                  <td class="px-4 py-3 text-ink-dim">{row.shape}</td>
+                  <td class="px-4 py-3 text-neon">{row.id}</td>
+                  <td class="px-4 py-3 text-neon">{row.hex}</td>
+                  <td class={`px-4 py-3 ${row.status === "Read" ? "text-ink-dim" : "text-red"}`}>{row.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="border-t border-edge px-4 py-3 font-mono text-[11px] text-ink-faint">
+          ID columns are text. Leading zeros are preserved.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="border-b border-edge bg-night/50">
+  <div class="mx-auto max-w-5xl px-4 py-14 sm:px-6">
+    <figure>
+      <div class="overflow-hidden rounded-lg border border-edge bg-night">
+        <div class="flex items-center gap-2 border-b border-edge px-4 py-3">
+          <span class="h-2.5 w-2.5 rounded-full bg-red"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-neon-dim"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-edge-bright"></span>
+          <span class="ml-2 font-mono text-[11px] text-ink-faint">carddesk / scan workspace</span>
+        </div>
+        {gallery[1] && (
+          <img
+            src={gallery[1].full}
+            alt="Carddesk scan workspace with reader connection, card library and CSV import/export controls"
+            class="w-full"
+            loading="lazy"
+          />
+        )}
+      </div>
+      <figcaption class="mt-2 font-mono text-xs text-ink-faint">
+        Carddesk scan workspace — connect a reader, import a CSV, or export the batch. Shown with demo data.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="border-b border-edge">
+  <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div class="grid gap-5 md:grid-cols-2">
+      <div class="rounded-lg border border-edge bg-panel p-6">
+        <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
+          <span class="text-red">$</span> ./scope
+        </h2>
+        <p class="mt-3 font-display text-xl font-bold text-ink">Read-only by design.</p>
+        <ul class="mt-4 space-y-2.5">
+          {[
+            "We read and report tag IDs only.",
+            "No programming, cloning, erasing or access changes.",
+            "125 kHz EM410x tags only — not universal NFC/HF support.",
+            "Your system administrator handles enrolment and permissions.",
+          ].map((item) => (
+            <li class="flex items-start gap-2 text-sm text-ink-dim">
+              <Icon name="lucide:shield-check" class="mt-0.5 h-4 w-4 shrink-0 text-neon" />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="rounded-lg border border-edge bg-panel p-6">
+        <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
+          <span class="text-red">$</span> ./what-we-need
+        </h2>
+        <p class="mt-3 font-display text-xl font-bold text-ink">Three things for a quote.</p>
+        <ul class="mt-4 space-y-2.5">
+          {[
+            "How many tags are in the batch.",
+            "The tag type or system they belong to.",
+            "A blank CSV import template, if your software has one.",
+          ].map((item) => (
+            <li class="flex items-start gap-2 text-sm text-ink-dim">
+              <Icon name="lucide:list-checks" class="mt-0.5 h-4 w-4 shrink-0 text-neon" />
+              {item}
+            </li>
+          ))}
+        </ul>
+        <p class="mt-4 rounded border border-red/30 bg-red/5 px-3 py-2 text-xs leading-relaxed text-ink-dim">
+          Please don't send logins, staff names or live card IDs. We don't need them.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="border-b border-edge bg-night/50">
+  <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+    <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
+      <span class="text-red">$</span> ./faq
+    </h2>
+    <div class="mt-6 divide-y divide-edge rounded-lg border border-edge bg-panel">
+      {faqs.map((faq) => (
+        <details class="group px-5 py-4">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink">
+            {faq.q}
+            <Icon name="lucide:chevron-down" class="h-4 w-4 shrink-0 text-ink-faint transition-transform group-open:rotate-180" />
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-ink-dim">{faq.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="grid-bg">
+  <div class="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
+    <h2 class="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+      Ready to turn a pile of tags into one CSV?
+    </h2>
+    <p class="mx-auto mt-4 max-w-xl text-ink-dim">
+      Send the quantity, the tag type or system, and a blank import template if you have one. We'll check a sample and quote the batch.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a
+        href={quoteLink}
+        class="inline-flex items-center gap-2 rounded bg-neon px-6 py-3 text-sm font-semibold text-void transition-colors hover:bg-neon-bright"
+      >
+        <Icon name="lucide:mail" class="h-4 w-4" />
+        Request a batch quote
+      </a>
+      <a
+        href={whatsappLink}
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-2 rounded border border-edge px-5 py-2.5 text-sm font-semibold text-ink-dim transition-colors hover:border-neon hover:text-neon"
+      >
+        <Icon name="lucide:message-circle" class="h-4 w-4" />
+        WhatsApp instead
+      </a>
+    </div>
+    <p class="mt-4 font-mono text-xs text-ink-faint">Quoted per batch · Sample check before processing</p>
+  </div>
+</section>
