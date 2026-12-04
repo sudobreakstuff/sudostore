@@ -134,7 +134,7 @@ const levelStyles: Record<string, string> = {
             The Nova case, in 3D.
           </h2>
           <p class="mt-4 max-w-md text-base leading-relaxed text-ink-dim">
-            A digital prototype of the slim Retroid Pocket Nova case. Drag to rotate, scroll to zoom, and switch materials from the viewer controls.
+            A digital prototype of the slim Retroid Pocket Nova case — choose the smooth back or the embossed variant, then drag to rotate and switch materials from the viewer controls.
           </p>
           <div class="mt-6 flex flex-wrap gap-3">
             <a
@@ -152,14 +152,38 @@ const levelStyles: Record<string, string> = {
               <Icon name="lucide:arrow-up-right" class="h-4 w-4" />
             </a>
           </div>
-          <p class="mt-4 text-xs text-ink-faint">Smooth-back prototype. More models coming soon.</p>
+          <p id="nova-model-note" class="mt-4 text-xs text-ink-faint">Smooth-back prototype. More models coming soon.</p>
         </div>
 
         <div class="overflow-hidden rounded-[2rem] border border-edge/70 bg-night">
+          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div class="inline-flex rounded-full border border-edge bg-panel/60 p-1" role="group" aria-label="Choose a Nova case model">
+              <button
+                type="button"
+                data-nova-model="smooth"
+                aria-pressed="true"
+                class="rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-void transition-colors"
+              >
+                Smooth back
+              </button>
+              <button
+                type="button"
+                data-nova-model="embossed"
+                aria-pressed="false"
+                class="rounded-full px-3 py-1.5 text-xs font-medium text-ink-dim transition-colors hover:text-ink"
+              >
+                Embossed
+              </button>
+            </div>
+            <span class="hidden text-[10px] font-medium uppercase tracking-[0.14em] text-ink-faint sm:block">
+              Drag to rotate
+            </span>
+          </div>
           <iframe
+            id="nova-viewer"
             src={`${BASE}3d/viewer.html?file=${encodeURIComponent("SudoStore-Nova-Smooth-Back-v11.stl")}&mat=blue`}
             title="Interactive 3D view of the SudoStore Nova case"
-            class="h-[420px] w-full border-0 sm:aspect-[4/3] sm:h-auto"
+            class="h-[420px] w-full border-0 transition-opacity duration-300 sm:aspect-[4/3] sm:h-auto"
             loading="lazy"
             allow="fullscreen"
           ></iframe>
@@ -315,3 +339,55 @@ const levelStyles: Record<string, string> = {
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  const novaViewer = document.getElementById("nova-viewer");
+  const novaModelButtons = document.querySelectorAll("[data-nova-model]");
+  const novaModelNote = document.getElementById("nova-model-note");
+
+  const novaModels = {
+    smooth: {
+      file: "SudoStore-Nova-Smooth-Back-v11.stl",
+      note: "Smooth-back prototype. More models coming soon.",
+    },
+    embossed: {
+      file: "SudoStore-Nova-Curved-Wrap-v11-Embossed.stl",
+      note: "Embossed prototype. More models coming soon.",
+    },
+  };
+
+  const activeModelClass = "rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-void transition-colors";
+  const idleModelClass = "rounded-full px-3 py-1.5 text-xs font-medium text-ink-dim transition-colors hover:text-ink";
+
+  function setNovaModelActive(key) {
+    novaModelButtons.forEach((button) => {
+      const active = button.dataset.novaModel === key;
+      button.className = active ? activeModelClass : idleModelClass;
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  novaModelButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const model = novaModels[button.dataset.novaModel];
+      if (!model || !novaViewer) return;
+
+      let material = "blue";
+      try {
+        material =
+          novaViewer.contentDocument?.querySelector("#mat-panel button.active")?.dataset.mat || "blue";
+      } catch {}
+
+      setNovaModelActive(button.dataset.novaModel);
+      if (novaModelNote) novaModelNote.textContent = model.note;
+
+      const url = new URL(novaViewer.src, window.location.href);
+      url.searchParams.set("file", model.file);
+      url.searchParams.set("mat", material);
+      novaViewer.classList.add("opacity-50");
+      novaViewer.src = url.toString();
+    });
+  });
+
+  novaViewer?.addEventListener("load", () => novaViewer.classList.remove("opacity-50"));
+</script>
