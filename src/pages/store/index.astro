@@ -21,35 +21,36 @@ const grouped = CATEGORIES.map((cat) => ({
   title="Store"
   description="Handheld consoles, card readers, custom hardware, 3D-printed gear and software — sold at fair prices."
 >
-  <section class="grid-bg border-b border-edge">
-    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <p class="font-mono text-sm text-neon-dim">
-        <span class="text-red">~/</span>store<span class="cursor ml-1"></span>
-      </p>
-      <h1 class="mt-3 font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+  <section class="">
+    <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+      <span class="pill">
+        <span class="h-1.5 w-1.5 rounded-full bg-neon"></span>
+        Built, flashed or configured by hand
+      </span>
+      <h1 class="mt-5 font-display text-5xl font-semibold tracking-[-0.045em] text-ink sm:text-6xl">
         The store
       </h1>
-      <p class="mt-4 max-w-2xl text-ink-dim">
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink-dim">
         Everything here is built, flashed or configured by hand. Prices are
         fair because there's no middleman — just me and a soldering iron.
       </p>
     </div>
   </section>
 
-  <div class="sticky top-16 z-40 border-b border-edge bg-void/85 backdrop-blur-md">
-    <div class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+  <div>
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6">
       <SearchInput id="store-search" placeholder="Search products…" />
-      <div class="mt-3 flex gap-2 overflow-x-auto" id="filter-bar">
+      <div class="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" id="filter-bar">
         <button
           data-filter="all"
-          class="filter-btn shrink-0 rounded border border-neon bg-neon/15 px-4 py-1.5 text-sm font-semibold text-neon"
+          class="filter-btn shrink-0 rounded-full border border-neon bg-neon px-4 py-1.5 text-sm font-semibold text-void"
         >
           All
         </button>
         {grouped.map((cat) => (
           <button
             data-filter={cat.id}
-            class="filter-btn shrink-0 rounded border border-edge px-4 py-1.5 text-sm text-ink-dim transition-colors hover:border-neon/50 hover:text-neon"
+            class="filter-btn shrink-0 rounded-full border border-edge bg-panel/60 px-4 py-1.5 text-sm text-ink-dim backdrop-blur transition-colors hover:border-neon/50 hover:text-neon"
           >
             {cat.label}
           </button>
@@ -58,24 +59,24 @@ const grouped = CATEGORIES.map((cat) => ({
     </div>
   </div>
 
-  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-    <div id="store-no-results" class="hidden rounded-lg border border-edge bg-panel p-10 text-center">
-      <p class="font-mono text-sm text-ink-dim">$ ./search --no-results <span class="cursor"></span></p>
-      <p class="mt-2 text-sm text-ink-faint">No products match that search. Try another term.</p>
+  <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+    <div id="store-no-results" class="glass hidden rounded-3xl p-10 text-center">
+      <p class="text-sm font-medium text-ink-dim">No products match that search.</p>
+      <p class="mt-2 text-sm text-ink-faint">Try another term.</p>
     </div>
 
     {grouped.map((cat) => (
-      <div data-section={cat.id} class="mb-14">
-        <div class="mb-6 flex items-center gap-3">
-          <span class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-edge bg-panel text-red">
-            <Icon name={cat.icon} class="h-4 w-4" />
+      <div data-section={cat.id} class="mb-16">
+        <div class="mb-7 flex items-center gap-4">
+          <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-edge bg-neon/10 text-neon">
+            <Icon name={cat.icon} class="h-5 w-5" />
           </span>
           <div>
-            <h2 id={cat.id} class="font-display text-xl font-semibold text-ink">{cat.label}</h2>
-            <p class="text-sm text-ink-dim">{cat.blurb}</p>
+            <h2 id={cat.id} class="font-display text-2xl font-semibold tracking-tight text-ink">{cat.label}</h2>
+            <p class="mt-0.5 text-sm text-ink-dim">{cat.blurb}</p>
           </div>
         </div>
-        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {cat.items.map((p) => <ProductCard product={p} />)}
         </div>
       </div>
@@ -90,8 +91,8 @@ const grouped = CATEGORIES.map((cat) => ({
   const noResults = document.getElementById("store-no-results");
   let activeFilter = "all";
 
-  const activeClass = "filter-btn shrink-0 rounded border border-neon bg-neon/15 px-4 py-1.5 text-sm font-semibold text-neon";
-  const idleClass = "filter-btn shrink-0 rounded border border-edge px-4 py-1.5 text-sm text-ink-dim transition-colors hover:border-neon/50 hover:text-neon";
+  const activeClass = "filter-btn shrink-0 rounded-full border border-neon bg-neon px-4 py-1.5 text-sm font-semibold text-void";
+  const idleClass = "filter-btn shrink-0 rounded-full border border-edge bg-panel/60 px-4 py-1.5 text-sm text-ink-dim backdrop-blur transition-colors hover:border-neon/50 hover:text-neon";
 
   function matchesQuery(card): boolean {
     if (!search) return true;

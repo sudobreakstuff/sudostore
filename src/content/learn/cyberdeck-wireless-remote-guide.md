@@ -1,7 +1,7 @@
 ---
 title: "Cyberdeck Wireless Remote: Home Automation Guide"
 description: "Build a relay controller and LED strip driver in a cyberpunk case. Control lights from your phone, build HTTP APIs, learn home automation."
-image: "../../assets/cyberdeck-wireless-remote.jpg"
+image: "../../assets/cyberdeck-wireless-remote.webp"
 published: 2026-09-03
 level: "intermediate"
 tags: ["diy-kit", "intermediate", "esp32", "relay", "led", "home-automation"]

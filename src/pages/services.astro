@@ -20,35 +20,40 @@ const steps = [
   title="Services"
   description="Custom automation, device setup, flashing and honest tech support — built in South Africa."
 >
-  <section class="grid-bg border-b border-edge">
-    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <p class="font-mono text-sm text-neon-dim">
-        <span class="text-red">~/</span>services<span class="cursor ml-1"></span>
-      </p>
-      <h1 class="mt-3 font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">Services</h1>
-      <p class="mt-4 max-w-2xl text-ink-dim">
+  <section class="">
+    <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+      <span class="pill">
+        <span class="h-1.5 w-1.5 rounded-full bg-neon"></span>
+        Services
+      </span>
+      <h1 class="mt-5 font-display text-5xl font-semibold tracking-[-0.045em] text-ink sm:text-6xl">
+        Done properly.
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink-dim">
         If it's repetitive, I automate it. If it doesn't exist, I build it. If
         it's broken, I fix it. That's the whole service catalogue.
       </p>
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+  <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6">
     <div class="grid gap-5 md:grid-cols-2">
       {services.map((s) => (
-        <div class="flex flex-col rounded-lg border border-edge bg-panel p-6 transition-colors hover:border-neon/60">
+        <div class="glass glass-hover flex flex-col rounded-3xl p-6 sm:p-7">
           <div class="flex items-start justify-between gap-4">
             <div>
-              <h2 class="font-display text-xl font-semibold text-ink">
+              <h2 class="font-display text-xl font-semibold tracking-tight text-ink">
                 <a href={`${BASE}store/${s.id}/`} class="transition-colors hover:text-neon">{s.data.title}</a>
               </h2>
-              <p class="mt-1 font-mono text-sm text-red">{formatPrice(s.data.price, s.data.priceNote)}</p>
+              <p class="mt-1.5 font-mono text-sm text-red">{formatPrice(s.data.price, s.data.priceNote)}</p>
             </div>
-            <Icon name="lucide:terminal" class="h-5 w-5 shrink-0 text-neon-dim" />
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-edge bg-neon/10 text-neon">
+              <Icon name="lucide:terminal" class="h-4 w-4" />
+            </span>
           </div>
-          <p class="mt-3 text-sm leading-relaxed text-ink-dim">{s.data.tagline}</p>
+          <p class="mt-4 text-sm leading-relaxed text-ink-dim">{s.data.tagline}</p>
           {s.data.specs.length > 0 && (
-            <ul class="mt-4 space-y-1.5">
+            <ul class="mt-5 space-y-2">
               {s.data.specs.map((spec) => (
                 <li class="flex items-start gap-2 text-sm text-ink-dim">
                   <Icon name="lucide:check" class="mt-0.5 h-4 w-4 shrink-0 text-neon" />
@@ -57,11 +62,11 @@ const steps = [
               ))}
             </ul>
           )}
-          <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-edge pt-5">
+          <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-edge/60 pt-5">
             {s.id === "rfid-card-and-key-fob-scanning" ? (
               <a
                 href={rfidQuoteLink()}
-                class="inline-flex items-center gap-2 rounded bg-neon px-5 py-2.5 text-sm font-semibold text-void transition-colors hover:bg-neon-bright"
+                class="btn-press inline-flex items-center gap-2 rounded-full bg-neon px-5 py-2.5 text-sm font-semibold text-void hover:bg-neon-bright"
               >
                 <Icon name="lucide:mail" class="h-4 w-4" />
                 Request a batch quote
@@ -71,7 +76,7 @@ const steps = [
             )}
             <a
               href={`${BASE}store/${s.id}/`}
-              class="inline-flex items-center gap-1 text-sm text-ink-dim transition-colors hover:text-neon"
+              class="inline-flex items-center gap-1 text-sm font-medium text-ink-dim transition-colors hover:text-neon"
             >
               Details
               <Icon name="lucide:arrow-right" class="h-4 w-4" />
@@ -82,36 +87,39 @@ const steps = [
     </div>
   </section>
 
-  <section class="border-y border-edge bg-night/50">
-    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
-        <span class="text-red">$</span> ./how-it-works
+  <section class="border-y bg-night/25">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <p class="eyebrow">How it works</p>
+      <h2 class="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        No mystery, no runaround.
       </h2>
-      <div class="mt-8 grid gap-8 md:grid-cols-3">
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
         {steps.map((step, i) => (
-          <div class="flex flex-col gap-3">
-            <span class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-edge bg-panel text-neon">
-              <Icon name={step.icon} class="h-5 w-5" />
-            </span>
-            <p class="font-mono text-xs text-ink-faint">0{i + 1}</p>
-            <h3 class="font-display font-semibold text-ink">{step.title}</h3>
-            <p class="text-sm leading-relaxed text-ink-dim">{step.text}</p>
+          <div class="glass rounded-3xl p-6">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-neon/10 text-neon">
+                <Icon name={step.icon} class="h-5 w-5" />
+              </span>
+              <span class="font-mono text-xs text-ink-faint">0{i + 1}</span>
+            </div>
+            <h3 class="mt-5 font-display font-semibold text-ink">{step.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-dim">{step.text}</p>
           </div>
         ))}
       </div>
-      <div class="mt-12 flex flex-wrap items-center gap-4">
+      <div class="mt-10 flex flex-wrap items-center gap-4">
         <a
           href={contactLink()}
           target="_blank"
           rel="noopener"
-          class="inline-flex items-center gap-2 rounded bg-neon px-6 py-3 text-sm font-semibold text-void transition-colors hover:bg-neon-bright"
+          class="btn-press inline-flex items-center gap-2 rounded-full bg-neon px-6 py-3 text-sm font-semibold text-void hover:bg-neon-bright"
         >
           <Icon name="lucide:message-circle" class="h-4 w-4" />
           Start a conversation
         </a>
         <a
           href={`mailto:${SITE.email}`}
-          class="inline-flex items-center gap-2 text-sm text-ink-dim hover:text-neon"
+          class="inline-flex items-center gap-2 text-sm font-medium text-ink-dim hover:text-neon"
         >
           <Icon name="lucide:mail" class="h-4 w-4" />
           {SITE.email}

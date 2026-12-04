@@ -1,22 +1,25 @@
 ---
+import { BASE } from "../lib/site";
+
 interface Props {
-  file: string
-  title?: string
-  aspect?: string
+  file: string;
+  title?: string;
+  aspect?: string;
+  material?: string;
 }
 
-const { file, title = '3D View', aspect = 'aspect-[4/3]' } = Astro.props;
+const { file, title = "3D View", aspect = "aspect-[4/3]", material } = Astro.props;
+const params = new URLSearchParams({ file });
+if (material) params.set("mat", material);
 ---
 
-<div class="mt-6 rounded-lg border border-edge bg-night overflow-hidden">
-  <p class="font-mono text-xs uppercase tracking-widest text-ink-dim px-4 pt-4">
-    <span class="text-red">$</span> {title}
-  </p>
+<div class="glass mt-6 overflow-hidden rounded-3xl">
+  <p class="eyebrow px-5 pt-5">{title}</p>
   <div class={`${aspect} mt-3`}>
     <iframe
-      src={`/3d/viewer?file=${file}`}
+      src={`${BASE}3d/viewer.html?${params.toString()}`}
       title={title}
-      class="h-full w-full rounded-lg border-0"
+      class="h-full w-full border-0"
       loading="lazy"
     ></iframe>
   </div>

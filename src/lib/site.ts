@@ -27,6 +27,11 @@ export function contactLink(): string {
   return waLink(`Hi! I have a question about sudostore.`);
 }
 
+export function learnImage(image?: string): string | undefined {
+  if (!image) return undefined;
+  return `${BASE}assets/${image.split("/").pop()}`;
+}
+
 export function rfidQuoteLink(): string {
   const subject = "RFID batch quote";
   const body = [

@@ -52,11 +52,14 @@ const productJsonLd = JSON.stringify({
 });
 
 const statusStyles: Record<string, string> = {
-  "in-stock": "text-neon border-neon/40",
-  "made-to-order": "text-neon-bright border-neon/40",
-  "pre-order": "text-red-bright border-red/40",
-  "sold-out": "text-ink-faint border-edge",
+  "in-stock": "text-ink-faint",
+  "made-to-order": "text-ink-faint",
+  "pre-order": "text-red",
+  "sold-out": "text-red",
 };
+
+const statusLabel = (value: string) =>
+  value === "made-to-order" ? "Made to order" : value === "pre-order" ? "Pre-order" : value === "sold-out" ? "Sold out" : "In stock";
 ---
 
 <BaseLayout title={title} description={tagline}>
@@ -65,81 +68,80 @@ const statusStyles: Record<string, string> = {
   {product.data.layout === "rfid-scanning" ? (
     <RfidScanningService product={product} gallery={galleryImages} />
   ) : (
-  <article class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-    <a href={`${BASE}store/`} class="inline-flex items-center gap-1.5 text-sm text-ink-dim hover:text-neon">
+  <article class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <a href={`${BASE}store/`} class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-dim hover:text-neon">
       <Icon name="lucide:arrow-left" class="h-4 w-4" />
       Back to store
     </a>
 
-    <div class="mt-8 grid gap-10 lg:grid-cols-3">
+    <div class="mt-7 grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,0.9fr)]">
       <!-- Main -->
-      <div class="lg:col-span-2">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-faint">
+            <Icon name={categoryIcon(category)} class="h-4 w-4 text-neon-dim" />
+            {categoryLabel(category)}
+          </span>
+          <span class={`text-[10px] font-medium uppercase tracking-[0.14em] ${statusStyles[status] ?? statusStyles["in-stock"]}`}>
+            {statusLabel(status)}
+          </span>
+        </div>
+
+        <h1 class="mt-4 font-display text-4xl font-semibold tracking-[-0.045em] text-ink sm:text-5xl lg:text-6xl">{title}</h1>
+        <p class="mt-3 text-xl text-neon">{tagline}</p>
+
         {galleryImages.length > 0 ? (
-          <div class="overflow-hidden rounded-lg border border-edge bg-night">
-            <div class="flex aspect-[4/3] items-center justify-center">
+          <div class="glass mt-6 rounded-3xl p-3 sm:p-4">
+            <div class="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-panel to-night">
               <img
                 id="gallery-main"
                 src={galleryImages[0].full}
                 alt={title}
-                class="h-full w-full object-contain"
+                class="h-full w-full object-contain p-5 sm:p-8"
               />
             </div>
             {galleryImages.length > 1 && (
-              <div class="grid grid-cols-4 gap-2 border-t border-edge p-3">
+              <div class="mt-3 grid grid-cols-4 gap-2">
                 {galleryImages.map((img, i) => (
                   <button
                     type="button"
                     data-full={img.full}
                     aria-label={`View image ${i + 1}`}
-                    class={`gallery-thumb aspect-square overflow-hidden rounded-md border transition-colors ${i === 0 ? "border-neon bg-panel" : "border-edge bg-panel hover:border-neon/60"}`}
+                    class={`gallery-thumb aspect-square overflow-hidden rounded-xl border transition-colors ${i === 0 ? "border-neon/50 bg-panel" : "border-edge bg-panel hover:border-neon/50"}`}
                   >
-                    <img src={img.thumb} alt="" loading="lazy" class="h-full w-full object-contain p-1" />
+                    <img src={img.thumb} alt="" loading="lazy" class="h-full w-full object-contain p-1.5" />
                   </button>
                 ))}
               </div>
             )}
           </div>
         ) : (
-          <div class="flex aspect-[16/10] w-full items-center justify-center rounded-lg border border-edge bg-night">
+          <div class="glass flex aspect-[16/10] w-full items-center justify-center rounded-3xl">
             <Icon name={categoryIcon(category)} class="h-16 w-16 text-edge-bright" />
           </div>
         )}
 
         {product.data.model && <Viewer3D file={product.data.model} title="3D View" />}
 
-        <div class="mt-6 flex flex-wrap items-center gap-3">
-          <span class="inline-flex items-center gap-1.5 text-sm text-ink-dim">
-            <Icon name={categoryIcon(category)} class="h-4 w-4 text-neon-dim" />
-            {categoryLabel(category)}
-          </span>
-          <span class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs ${statusStyles[status] ?? statusStyles["in-stock"]}`}>
-            <span class="h-1.5 w-1.5 rounded-full bg-current pulse-soft"></span>
-            {status === "made-to-order" ? "Made to order" : status === "pre-order" ? "Pre-order" : status === "sold-out" ? "Sold out" : "In stock"}
-          </span>
-        </div>
-
-        <h1 class="mt-4 font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{title}</h1>
-        <p class="mt-3 text-lg text-neon glow">{tagline}</p>
-
         {product.id === "custom-enclosures" && <NovaCaseSection />}
 
-        <div class="mt-8 space-y-4 text-ink-dim leading-relaxed">
+        <div class="mt-8 space-y-4 text-base leading-relaxed text-ink-dim sm:text-lg">
           {description.split("\n\n").map((para) => <p>{para}</p>)}
         </div>
 
-        <div class="prose-invert mt-8 [&_code]:text-neon [&_h2]:font-display [&_h2]:text-ink [&_a]:text-neon">
+        <div class="prose-invert mt-8 text-ink-dim [&_code]:text-neon [&_h2]:font-display [&_h2]:text-ink [&_a]:text-neon">
           <Content />
         </div>
 
         {product.id === "rfid-card-reader" && (
-          <div class="mt-8 rounded-lg border border-neon/40 bg-neon/5 p-5">
-            <p class="font-mono text-xs uppercase tracking-widest text-neon-dim">Need a batch scanned instead?</p>
+          <div class="mt-8 rounded-3xl border border-neon/30 bg-neon/5 p-6">
+            <p class="eyebrow">Need a batch scanned instead?</p>
             <p class="mt-2 text-sm leading-relaxed text-ink-dim">
               We can read your existing 125 kHz EM410x cards, fobs, wristbands or labels and send back a numbered CSV — no reader purchase needed.
             </p>
             <a
               href={`${BASE}store/rfid-card-and-key-fob-scanning/`}
-              class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-neon hover:text-neon-bright"
+              class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-neon hover:text-neon-bright"
             >
               See RFID batch scanning
               <Icon name="lucide:arrow-right" class="h-4 w-4" />
@@ -148,13 +150,11 @@ const statusStyles: Record<string, string> = {
         )}
 
         {specs.length > 0 && (
-          <div class="mt-10">
-            <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
-              <span class="text-red">$</span> cat specs
-            </h2>
-            <ul class="mt-4 grid gap-2 sm:grid-cols-2">
+          <div class="glass mt-10 rounded-3xl p-6">
+            <p class="eyebrow">Specs</p>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
               {specs.map((spec) => (
-                <li class="flex items-start gap-2 text-sm text-ink-dim">
+                <li class="flex items-start gap-2.5 text-sm leading-relaxed text-ink-dim">
                   <Icon name="lucide:check" class="mt-0.5 h-4 w-4 shrink-0 text-neon" />
                   {spec}
                 </li>
@@ -166,15 +166,15 @@ const statusStyles: Record<string, string> = {
 
       <!-- Sidebar -->
       <aside>
-        <div class="sticky top-24 rounded-lg border border-edge bg-panel p-6">
-          <p class="font-mono text-xs uppercase tracking-widest text-ink-faint">Price</p>
-          <p class="mt-2 font-mono text-3xl font-bold text-red glow-red">{formatPrice(price, priceNote)}</p>
+        <div class="glass sticky top-24 rounded-3xl p-6">
+          <p class="eyebrow">Price</p>
+          <p class="mt-3 font-mono text-3xl font-semibold text-red">{formatPrice(price, priceNote)}</p>
 
           <div class="mt-6 space-y-3">
             <OrderButton product={`${title} (${tagline})`} class="w-full" />
             <a
               href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Order: ${title}`)}`}
-              class="inline-flex w-full items-center justify-center gap-2 rounded border border-edge px-5 py-2.5 text-sm font-semibold text-ink-dim transition-colors hover:border-neon hover:text-neon"
+              class="btn-press inline-flex w-full items-center justify-center gap-2 rounded-full border border-edge bg-panel/60 px-5 py-2.5 text-sm font-semibold text-ink-dim backdrop-blur transition-colors hover:border-neon/60 hover:text-neon"
             >
               <Icon name="lucide:mail" class="h-4 w-4" />
               Email instead
@@ -182,9 +182,9 @@ const statusStyles: Record<string, string> = {
           </div>
 
           {tags.length > 0 && (
-            <div class="mt-6 flex flex-wrap gap-2 border-t border-edge pt-5">
+            <div class="mt-6 flex flex-wrap gap-2 border-t border-edge/60 pt-5">
               {tags.map((tag) => (
-                <span class="rounded border border-edge bg-night px-2 py-1 font-mono text-xs text-ink-faint">#{tag}</span>
+                <span class="rounded-full border border-edge bg-panel/60 px-2.5 py-1 font-mono text-[11px] text-ink-faint">#{tag}</span>
               ))}
             </div>
           )}
@@ -193,10 +193,9 @@ const statusStyles: Record<string, string> = {
     </div>
 
     {related.length > 0 && (
-      <div class="mt-16 border-t border-edge pt-12">
-        <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
-          <span class="text-red">$</span> ./related
-        </h2>
+      <div class="mt-20 pt-12">
+        <p class="eyebrow">Related</p>
+        <h2 class="mt-2 font-display text-2xl font-semibold tracking-tight text-ink">More like this</h2>
         <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((p) => <ProductCard product={p} />)}
         </div>
@@ -212,11 +211,11 @@ const statusStyles: Record<string, string> = {
     btn.addEventListener("click", () => {
       if (mainImg && btn.dataset.full) mainImg.src = btn.dataset.full;
       document.querySelectorAll(".gallery-thumb").forEach((b) => {
-        b.classList.remove("border-neon");
+        b.classList.remove("border-neon/50");
         b.classList.add("border-edge");
       });
       btn.classList.remove("border-edge");
-      btn.classList.add("border-neon");
+      btn.classList.add("border-neon/50");
     });
   });
 </script>

@@ -6,21 +6,74 @@
   <title>3D Viewer</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #0a0a0a; overflow: hidden; font-family: monospace; }
+    body {
+      background: #050810;
+      overflow: hidden;
+      font-family: monospace;
+    }
     canvas { display: block; }
     #info {
       position: absolute; bottom: 10px; left: 10px;
-      color: #666; font-size: 11px; pointer-events: none;
+      color: #5c6f8f; font-size: 11px; pointer-events: none; z-index: 3;
     }
     #loading {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      color: #333; font-size: 14px; pointer-events: none;
+      color: #94a3b8; font-size: 14px; pointer-events: none; z-index: 3;
+    }
+    #watermark {
+      position: fixed; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 2;
+    }
+    #mat-panel {
+      position: fixed; right: 12px; bottom: 10px; z-index: 4;
+      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px;
+      max-width: min(620px, calc(100vw - 24px));
+    }
+    #mat-panel button {
+      display: inline-flex; align-items: center; gap: 5px;
+      font: 10px/1 monospace; letter-spacing: .07em; text-transform: uppercase;
+      color: #8fa3c0; background: rgba(5, 8, 16, .65);
+      border: 1px solid #2c4a6e; padding: 6px 8px; cursor: pointer;
+      transition: color .2s, border-color .2s, background .2s;
+    }
+    #mat-panel button::before {
+      content: ""; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--swatch, #888);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+    }
+    #mat-panel button:hover { color: #7cc4ff; border-color: #3da9ff; }
+    #mat-panel button.active {
+      color: #e8f0ff; border-color: #3da9ff;
+      background: rgba(61, 169, 255, .14);
+    }
+    #view-reset {
+      position: fixed; top: 12px; right: 12px; z-index: 4;
+      font: 10px/1 monospace; letter-spacing: .07em; text-transform: uppercase;
+      color: #8fa3c0; background: rgba(5, 8, 16, .65);
+      border: 1px solid #2c4a6e; padding: 7px 10px; cursor: pointer;
+      transition: color .2s, border-color .2s;
+    }
+    #view-reset:hover { color: #7cc4ff; border-color: #3da9ff; }
+    @media (max-width: 980px) {
+      #info { display: none; }
     }
   </style>
 </head>
 <body>
   <div id="loading">Loading 3D model...</div>
   <div id="info">Drag to rotate | Scroll to zoom | Right-click to pan</div>
+  <button id="view-reset" type="button">Reset view</button>
+  <div id="mat-panel" role="group" aria-label="Material">
+    <button type="button" data-mat="solid" style="--swatch:#3a3a3a" class="active" aria-pressed="true">Solid</button>
+    <button type="button" data-mat="clear" style="--swatch:#e8f4ff" aria-pressed="false">Clear</button>
+    <button type="button" data-mat="blue" style="--swatch:#7cc4ff" aria-pressed="false">Blue</button>
+    <button type="button" data-mat="smoke" style="--swatch:#3c4a5a" aria-pressed="false">Smoke</button>
+    <button type="button" data-mat="purple" style="--swatch:#a77bff" aria-pressed="false">Purple</button>
+    <button type="button" data-mat="orange" style="--swatch:#ff8a2a" aria-pressed="false">Orange</button>
+    <button type="button" data-mat="red" style="--swatch:#ff4d4d" aria-pressed="false">Red</button>
+    <button type="button" data-mat="matte" style="--swatch:#2b3038" aria-pressed="false">Matte</button>
+  </div>
 
   <script type="importmap">
   {
@@ -35,40 +88,223 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-    const file = new URLSearchParams(window.location.search).get('file') || 'sudodeck-wall-mount.stl';
+    const params = new URLSearchParams(window.location.search);
+    const file = params.get('file') || 'sudodeck-wall-mount.stl';
+    const flipped = params.get('flip') === '1';
+
+    // Draw the grid into the WebGL background rather than CSS: it keeps square
+    // cells and stays light even when the browser force-darkens page CSS.
+    function makeGridTexture() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      // sudostore void + aurora glows
+      ctx.fillStyle = '#050810';
+      ctx.fillRect(0, 0, w, h);
+
+      const span = Math.max(w, h);
+      const orb = (cx, cy, radius, color) => {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        g.addColorStop(0, color);
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      };
+      orb(w * 0.04, h * 0.06, span * 0.82, 'rgba(61, 169, 255, 0.30)');
+      orb(w * 0.74, h * 0.56, span * 0.66, 'rgba(0, 190, 255, 0.20)');
+      orb(w * 1.02, h * 1.06, span * 0.70, 'rgba(255, 43, 43, 0.20)');
+
+      // blueprint grid
+      const minor = 32;
+      const major = 160;
+      ctx.fillStyle = 'rgba(61, 169, 255, 0.055)';
+      for (let x = 0; x <= w; x += minor) ctx.fillRect(x, 0, 1, h);
+      for (let y = 0; y <= h; y += minor) ctx.fillRect(0, y, w, 1);
+      ctx.fillStyle = 'rgba(61, 169, 255, 0.11)';
+      for (let x = 0; x <= w; x += major) ctx.fillRect(x, 0, 1, h);
+      for (let y = 0; y <= h; y += major) ctx.fillRect(0, y, w, 1);
+
+      // vignette
+      const vg = ctx.createRadialGradient(
+        w / 2, h / 2, Math.min(w, h) * 0.25,
+        w / 2, h / 2, Math.max(w, h) * 0.75
+      );
+      vg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vg.addColorStop(1, 'rgba(0, 0, 0, 0.36)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, w, h);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      return texture;
+    }
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0a0a);
+    scene.background = makeGridTexture();
 
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.01, 1000);
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(window.devicePixelRatio);
     document.body.appendChild(renderer.domElement);
 
+    // Tiled "sudostore" watermark over the whole viewport.
+    const watermark = document.createElement('canvas');
+    watermark.id = 'watermark';
+    document.body.appendChild(watermark);
+
+    function drawWatermarks() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      watermark.width = Math.max(1, Math.floor(w * dpr));
+      watermark.height = Math.max(1, Math.floor(h * dpr));
+      const ctx = watermark.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = '#e8f0ff';
+      ctx.font = '600 15px monospace';
+      ctx.textBaseline = 'middle';
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-Math.PI / 6);
+      const stepX = 280;
+      const stepY = 150;
+      const span = Math.ceil(Math.hypot(w, h));
+      for (let y = -span; y <= span; y += stepY) {
+        for (let x = -span; x <= span; x += stepX) {
+          ctx.fillText('sudostore', x, y);
+        }
+      }
+      ctx.restore();
+    }
+    drawWatermarks();
+
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
+    window.__viewer = { camera, controls };
 
     const ambientLight = new THREE.AmbientLight(0x404040, 2);
     scene.add(ambientLight);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x555555, 1.8);
+    scene.add(hemiLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.8);
     dirLight.position.set(5, 10, 5);
     scene.add(dirLight);
-    const backLight = new THREE.DirectionalLight(0x444444, 0.5);
-    backLight.position.set(-5, 0, -5);
+    const backLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    backLight.position.set(-5, 0, -8);
     scene.add(backLight);
 
-    const loader = new STLLoader();
-    loader.load(`/3d/${file}`, (geometry) => {
-      document.getElementById('loading')?.remove();
-      const material = new THREE.MeshStandardMaterial({
+    // Neutral studio reflections so the translucent TPU has something to catch.
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    let mesh = null;
+    let homePosition = null;
+    let homeTarget = null;
+
+    function tpu(color, opacity, roughness = 0.22) {
+      return new THREE.MeshPhysicalMaterial({
+        color,
+        metalness: 0.0,
+        roughness,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.18,
+        transparent: true,
+        opacity,
+        side: THREE.DoubleSide,
+        depthWrite: true,
+        envMapIntensity: 0.9,
+      });
+    }
+
+    const materials = {
+      solid: new THREE.MeshStandardMaterial({
         color: 0x333333,
         metalness: 0.3,
         roughness: 0.4,
-      });
-      const mesh = new THREE.Mesh(geometry, material);
+        side: THREE.DoubleSide,
+        envMapIntensity: 0.2,
+      }),
+      matte: new THREE.MeshStandardMaterial({
+        color: 0x2b3038,
+        metalness: 0.0,
+        roughness: 0.85,
+        side: THREE.DoubleSide,
+        envMapIntensity: 0.35,
+      }),
+      clear: tpu(0xe8f4ff, 0.13, 0.08),
+      blue: tpu(0x7cc4ff, 0.26, 0.20),
+      smoke: tpu(0x3c4a5a, 0.38, 0.30),
+      purple: tpu(0xa77bff, 0.32, 0.20),
+      orange: tpu(0xff8a2a, 0.32, 0.22),
+      red: tpu(0xff4d4d, 0.32, 0.20),
+    };
+
+    const matButtons = Array.from(document.querySelectorAll('#mat-panel button'));
+    const matIds = matButtons.map((button) => button.dataset.mat);
+    let currentMat = params.get('mat') || 'solid';
+    if (currentMat === 'tpu') currentMat = 'blue';
+    if (!materials[currentMat]) currentMat = 'solid';
+
+    function setMaterial(id) {
+      if (!materials[id]) id = 'solid';
+      currentMat = id;
+      if (mesh) mesh.material = materials[id];
+      for (const button of matButtons) {
+        const active = button.dataset.mat === id;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+    }
+
+    for (const button of matButtons) {
+      button.addEventListener('click', () => setMaterial(button.dataset.mat));
+    }
+    window.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const n = Number(event.key);
+      if (Number.isInteger(n) && n >= 1 && n <= matIds.length) {
+        setMaterial(matIds[n - 1]);
+      }
+    });
+
+    function resetView() {
+      if (!homePosition || !homeTarget) return;
+      camera.position.copy(homePosition);
+      controls.target.copy(homeTarget);
+      controls.update();
+    }
+    document.getElementById('view-reset').addEventListener('click', resetView);
+    window.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key.toLowerCase() === 'r') resetView();
+    });
+
+    const loader = new STLLoader();
+    loader.load(file, (geometry) => {
+      document.getElementById('loading')?.remove();
+      if (flipped) {
+        // Spin the model about its own centre so the exterior faces the camera.
+        const c = new THREE.Box3().setFromBufferAttribute(geometry.attributes.position)
+          .getCenter(new THREE.Vector3());
+        geometry.translate(-c.x, -c.y, -c.z);
+        geometry.rotateY(Math.PI);
+        geometry.translate(c.x, c.y, c.z);
+        geometry.computeVertexNormals();
+      }
+      mesh = new THREE.Mesh(geometry, materials[currentMat]);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       scene.add(mesh);
@@ -81,7 +317,11 @@
       controls.target.copy(center);
       controls.update();
 
+      homePosition = camera.position.clone();
+      homeTarget = controls.target.clone();
+
       mesh.rotation.x = -Math.PI / 6;
+      setMaterial(currentMat);
     }, undefined, (error) => {
       document.getElementById('loading').textContent = 'Failed to load model';
       console.error('STL load error:', error);
@@ -98,6 +338,9 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      scene.background?.dispose();
+      scene.background = makeGridTexture();
+      drawWatermarks();
     });
   </script>
 </body>

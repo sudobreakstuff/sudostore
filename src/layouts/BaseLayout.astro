@@ -3,9 +3,6 @@ import "../styles/global.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/700.css";
-import "@fontsource/space-grotesk/400.css";
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/700.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import SiteStructuredData from "../components/SiteStructuredData.astro";
@@ -37,7 +34,7 @@ const ogImage = new URL(`${BASE}og-banner.png`, Astro.site ?? SITE.url).toString
     <link rel="icon" type="image/png" sizes="16x16" href={`${BASE}favicon-16x16.png`} />
     <link rel="apple-touch-icon" sizes="180x180" href={`${BASE}apple-touch-icon.png`} />
     <link rel="icon" type="image/svg+xml" href={`${BASE}favicon.svg`} />
-    <meta name="msapplication-TileColor" content="#050810" />
+    <meta name="msapplication-TileColor" content="#070a10" />
     <script is:inline>
       (function () {
         try {
@@ -63,18 +60,11 @@ const ogImage = new URL(`${BASE}og-banner.png`, Astro.site ?? SITE.url).toString
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="theme-color" content="#050810" />
+    <meta name="theme-color" content="#070a10" />
     <SiteStructuredData />
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"02e7b4b29a584a9d8b405338b21baea3"}'></script>
   </head>
   <body class="min-h-screen">
-    <div class="aurora" aria-hidden="true">
-      <div class="aurora-orb aurora-orb--blue"></div>
-      <div class="aurora-orb aurora-orb--cyan"></div>
-      <div class="aurora-orb aurora-orb--red"></div>
-    </div>
-    <div class="scanlines" aria-hidden="true"></div>
-    <div class="vignette" aria-hidden="true"></div>
     <Header />
     <main class="relative z-10">
       <slot />

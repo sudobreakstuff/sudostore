@@ -1,11 +1,11 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
+import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ProductCard from "../components/ProductCard.astro";
-import OrderButton from "../components/OrderButton.astro";
 import { CATEGORIES, sortByCategoryPriority } from "../lib/catalog";
-import { SITE, BASE, contactLink } from "../lib/site";
+import { SITE, BASE, contactLink, learnImage } from "../lib/site";
 
 const featured = (await getCollection("products", ({ data }) => data.featured))
   .sort(sortByCategoryPriority)
@@ -13,54 +13,108 @@ const featured = (await getCollection("products", ({ data }) => data.featured))
 const latestLearn = (await getCollection("learn", ({ data }) => !data.draft))
   .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf())
   .slice(0, 3);
+
+const heroProduct = (await getEntry("products", "sudodeck")) ?? featured[0];
+const heroImage = heroProduct?.data.images?.[0];
+
+const levelStyles: Record<string, string> = {
+  beginner: "text-neon",
+  intermediate: "text-neon-bright",
+  advanced: "text-red",
+};
 ---
 
 <BaseLayout>
   <!-- Hero -->
-  <section class="grid-bg relative overflow-hidden border-b border-edge">
-    <div class="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
-      <p class="font-mono text-sm text-neon-dim">
-        <span class="text-red">$</span> ssh guest@sudostore.co.za
-        <span class="cursor ml-1"></span>
-      </p>
-      <h1 class="mt-5 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl">
-        Cool tech.
-        <span class="text-red glow-red"> Fair prices. </span>
-        <span class="text-neon glow">Open source.</span>
-      </h1>
-      <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-dim">
-        Handhelds running SudoOS, card readers that actually read and write,
-        custom hardware, 3D-printed gear and software — built in
-        {SITE.location} and sold at honest prices.
-      </p>
-      <div class="mt-8 flex flex-wrap items-center gap-4">
-        <a
-          href={`${BASE}store/`}
-          class="inline-flex items-center gap-2 rounded bg-neon px-6 py-3 text-sm font-semibold text-void transition-colors hover:bg-neon-bright"
-        >
-          <Icon name="lucide:shopping-bag" class="h-4 w-4" />
-          Browse the store
-        </a>
-        <OrderButton product="something from sudostore" variant="outline" />
+  <section class="relative overflow-hidden">
+    <div class="mx-auto grid max-w-7xl gap-14 px-4 py-20 sm:px-6 md:py-24 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16">
+      <div>
+        <span class="pill">
+          <span class="h-1.5 w-1.5 rounded-full bg-neon"></span>
+          Built in South Africa · Open source first
+        </span>
+        <h1 class="mt-6 max-w-3xl font-display text-5xl font-semibold leading-[1.01] tracking-[-0.05em] text-ink sm:text-6xl lg:text-7xl">
+          Cool tech.
+          <span class="block text-red">Fair prices.</span>
+          <span class="block text-neon">Open source.</span>
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-dim">
+          Handhelds running SudoOS, card readers that actually read and write,
+          custom hardware, 3D-printed gear and software — built in
+          {SITE.location} and sold at honest prices.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href={`${BASE}store/`}
+            class="btn-press inline-flex items-center gap-2 rounded-full bg-neon px-6 py-3 text-sm font-semibold text-void hover:bg-neon-bright"
+          >
+            <Icon name="lucide:shopping-bag" class="h-4 w-4" />
+            Browse the store
+          </a>
+          <a
+            href={contactLink()}
+            target="_blank"
+            rel="noopener"
+            class="btn-press inline-flex items-center gap-2 rounded-full border border-edge bg-panel/60 px-6 py-3 text-sm font-semibold text-ink-dim backdrop-blur transition-colors hover:border-neon/60 hover:text-neon"
+          >
+            <Icon name="lucide:message-circle" class="h-4 w-4" />
+            Chat on WhatsApp
+          </a>
+        </div>
+        <div class="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-xs font-medium text-ink-faint">
+          <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-neon"></span>Open source first</span>
+          <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-red"></span>Hand-built and tested</span>
+          <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-ink-faint"></span>Ships from South Africa</span>
+        </div>
       </div>
 
-      <div class="mt-10 flex flex-wrap gap-x-8 gap-y-2 font-mono text-xs text-ink-faint">
-        <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-neon pulse-soft"></span>Built in South Africa</span>
-        <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-neon pulse-soft"></span>Open source first</span>
-      </div>
+      {heroProduct && (
+        <div class="relative">
+          <div class="overflow-hidden rounded-[2rem] border border-edge/70 bg-night">
+            {heroImage ? (
+              <Image
+                src={heroImage}
+                alt={heroProduct.data.title}
+                width={1000}
+                loading="eager"
+                class="h-auto w-full object-cover"
+              />
+            ) : (
+              <div class="flex aspect-square items-center justify-center">
+                <Icon name="lucide:box" class="h-12 w-12 text-edge-bright" />
+              </div>
+            )}
+          </div>
+          <div class="mt-4 flex items-end justify-between gap-4">
+            <div>
+              <p class="text-sm font-medium text-ink">{heroProduct.data.title}</p>
+              <p class="mt-0.5 text-sm text-ink-faint">{heroProduct.data.tagline}</p>
+            </div>
+            <a
+              href={`${BASE}store/${heroProduct.id}/`}
+              class="shrink-0 text-sm font-medium text-neon hover:text-neon-bright"
+            >
+              View →
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   </section>
 
   <!-- Featured -->
   {featured.length > 0 && (
-    <section class="border-b border-edge">
-      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div class="mb-8 flex items-end justify-between">
-          <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
-            <span class="text-red">$</span> ./featured
-          </h2>
-          <a href={`${BASE}store/`} class="text-sm text-ink-dim hover:text-neon">
-            All products <Icon name="lucide:arrow-right" class="inline h-3.5 w-3.5" />
+    <section class="">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div class="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p class="eyebrow">Featured</p>
+            <h2 class="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              The good stuff.
+            </h2>
+          </div>
+          <a href={`${BASE}store/`} class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-dim hover:text-neon">
+            All products <Icon name="lucide:arrow-right" class="h-4 w-4" />
           </a>
         </div>
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -70,92 +124,71 @@ const latestLearn = (await getCollection("learn", ({ data }) => !data.draft))
     </section>
   )}
 
-  <!-- RFID batch scanning -->
-  <section class="border-b border-edge">
-    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <a
-        href={`${BASE}store/rfid-card-and-key-fob-scanning/`}
-        class="group grid gap-6 rounded-lg border border-edge bg-panel p-6 transition-colors hover:border-neon/60 md:grid-cols-[1.25fr_1fr] md:items-center"
-      >
+  <!-- Nova 3D viewer -->
+  <section>
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <div class="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
         <div>
-          <p class="font-mono text-xs uppercase tracking-widest text-neon-dim">
-            <span class="text-red">$</span> ./rfid-batch-scan
-          </p>
-          <h2 class="mt-2 font-display text-2xl font-bold tracking-tight text-ink transition-colors group-hover:text-neon">
-            Your tags. One CSV.
+          <p class="eyebrow">3D prototype</p>
+          <h2 class="mt-3 font-display text-4xl font-semibold tracking-[-0.04em] text-ink sm:text-5xl">
+            The Nova case, in 3D.
           </h2>
-          <p class="mt-2 max-w-xl text-sm leading-relaxed text-ink-dim">
-            Send us your 125 kHz EM410x cards, fobs, wristbands or labels. We read the IDs and return a numbered CSV — duplicates and unreadable tags flagged.
+          <p class="mt-4 max-w-md text-base leading-relaxed text-ink-dim">
+            A digital prototype of the slim Retroid Pocket Nova case. Drag to rotate, scroll to zoom, and switch materials from the viewer controls.
           </p>
-          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-neon">
-            See the batch scanning service
-            <Icon name="lucide:arrow-right" class="h-4 w-4" />
-          </span>
-        </div>
-        <div class="rounded-md border border-edge bg-night p-4 font-mono text-xs">
-          <p class="text-ink-faint">sudostore-rfid-demo.csv</p>
-          <div class="mt-3 space-y-1.5">
-            <p><span class="text-neon">0000000042</span> <span class="text-ink-faint">EM410x · key fob</span></p>
-            <p><span class="text-neon">0000000175</span> <span class="text-ink-faint">EM410x · wristband</span></p>
-            <p><span class="text-neon">0000002035</span> <span class="text-ink-faint">EM410x · label</span></p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a
+              href={`${BASE}store/custom-enclosures/#custom-case-design`}
+              class="btn-press inline-flex items-center gap-2 rounded-full bg-neon px-5 py-2.5 text-sm font-semibold text-void hover:bg-neon-bright"
+            >
+              <Icon name="lucide:play" class="h-4 w-4" />
+              See the full case design
+            </a>
+            <a
+              href={`${BASE}store/custom-enclosures/`}
+              class="btn-press inline-flex items-center gap-2 rounded-full border border-edge bg-panel/60 px-5 py-2.5 text-sm font-semibold text-ink-dim backdrop-blur hover:border-neon/60 hover:text-neon"
+            >
+              Custom enclosures
+              <Icon name="lucide:arrow-up-right" class="h-4 w-4" />
+            </a>
           </div>
-          <p class="mt-3 text-[10px] uppercase tracking-widest text-ink-faint">Synthetic demo data</p>
+          <p class="mt-4 text-xs text-ink-faint">Smooth-back prototype. More models coming soon.</p>
         </div>
-      </a>
-    </div>
-  </section>
 
-  <!-- Custom case design teaser -->
-  <section class="border-b border-edge">
-    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <a
-        href={`${BASE}store/custom-enclosures/#custom-case-design`}
-        class="group flex items-center gap-4 rounded-lg border border-edge bg-panel p-3 transition-colors hover:border-neon/60 sm:gap-5"
-      >
-        <img
-          src={`${BASE}assets/nova-case-thumb.webp`}
-          alt="Blue Retroid Pocket Nova case prototype"
-          width="96"
-          height="120"
-          loading="lazy"
-          class="h-[90px] w-[72px] shrink-0 rounded border border-edge object-cover sm:h-[120px] sm:w-[96px]"
-        />
-        <div class="min-w-0">
-          <p class="font-mono text-[10px] uppercase tracking-widest text-neon-dim">Custom case design</p>
-          <p class="mt-1 font-display text-lg font-semibold text-ink transition-colors group-hover:text-neon">
-            See the Nova case prototype in action
-          </p>
-          <p class="mt-1 text-sm leading-relaxed text-ink-dim">
-            A 16-second look at the slim TPU case, smooth back and optional raised pattern.
-          </p>
-          <span class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-neon">
-            Watch the clip
-            <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" />
-          </span>
+        <div class="overflow-hidden rounded-[2rem] border border-edge/70 bg-night">
+          <iframe
+            src={`${BASE}3d/viewer.html?file=${encodeURIComponent("SudoStore-Nova-Smooth-Back-v11.stl")}&mat=blue`}
+            title="Interactive 3D view of the SudoStore Nova case"
+            class="h-[420px] w-full border-0 sm:aspect-[4/3] sm:h-auto"
+            loading="lazy"
+            allow="fullscreen"
+          ></iframe>
         </div>
-      </a>
+      </div>
     </div>
   </section>
 
   <!-- Categories -->
-  <section class="border-b border-edge bg-night/50">
-    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
-        <span class="text-red">$</span> ls ./store
+  <section class="bg-night/25">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <p class="eyebrow">Browse by category</p>
+      <h2 class="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        Find your next thing.
       </h2>
       <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {CATEGORIES.map((cat) => (
           <a
             href={`${BASE}store/#${cat.id}`}
-            class="group flex items-start gap-4 rounded-lg border border-edge bg-panel p-5 transition-colors hover:border-red/60"
+            class="glass glass-hover group flex items-start gap-4 rounded-3xl p-5"
           >
-            <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-edge bg-night text-red group-hover:text-red-bright">
+            <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-edge bg-neon/10 text-neon transition-colors group-hover:border-neon/40">
               <Icon name={cat.icon} class="h-5 w-5" />
             </span>
-            <span>
-              <span class="block font-display font-semibold text-ink group-hover:text-red">{cat.label}</span>
+            <span class="flex-1">
+              <span class="block font-display text-base font-semibold text-ink group-hover:text-neon">{cat.label}</span>
               <span class="mt-1 block text-sm leading-relaxed text-ink-dim">{cat.blurb}</span>
             </span>
+            <Icon name="lucide:arrow-up-right" class="mt-1 h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-neon" />
           </a>
         ))}
       </div>
@@ -163,17 +196,14 @@ const latestLearn = (await getCollection("learn", ({ data }) => !data.draft))
   </section>
 
   <!-- Ethos -->
-  <section class="border-b border-edge">
-    <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:items-center">
+  <section class="">
+    <div class="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:items-center">
       <div>
-        <p class="font-mono text-sm text-neon-dim">
-          <span class="text-red">$</span> cat why.md
-          <span class="cursor ml-1"></span>
-        </p>
-        <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-ink">
+        <p class="eyebrow">Why sudostore exists</p>
+        <h2 class="mt-3 font-display text-4xl font-semibold tracking-[-0.04em] text-ink sm:text-5xl">
           Built because of problems.
         </h2>
-        <div class="mt-6 space-y-4 text-ink-dim leading-relaxed">
+        <div class="mt-6 space-y-4 text-base leading-relaxed text-ink-dim">
           <p>
             Macro keyboards cost too much, so I designed my own. A bakery
             couldn't afford a POS, so I built one and open-sourced it. Every
@@ -188,25 +218,24 @@ const latestLearn = (await getCollection("learn", ({ data }) => !data.draft))
         </div>
         <a
           href={`${BASE}projects/`}
-          class="mt-8 inline-flex items-center gap-2 rounded border border-neon bg-neon/10 px-5 py-2.5 text-sm font-semibold text-neon transition-colors hover:bg-neon hover:text-void"
+          class="btn-press mt-8 inline-flex items-center gap-2 rounded-full border border-neon/40 bg-neon/10 px-5 py-2.5 text-sm font-semibold text-neon hover:bg-neon hover:text-void"
         >
           <Icon name="lucide:code-2" class="h-4 w-4" />
           See the open-source projects
         </a>
       </div>
-      <div class="rounded-lg border border-edge bg-panel font-mono text-sm">
-        <div class="flex items-center gap-2 border-b border-edge px-4 py-3">
-          <span class="h-3 w-3 rounded-full bg-red"></span>
-          <span class="h-3 w-3 rounded-full bg-neon-dim"></span>
-          <span class="h-3 w-3 rounded-full bg-edge-bright"></span>
-          <span class="ml-2 text-xs text-ink-faint">~/sudostore</span>
-        </div>
-        <div class="space-y-2 p-4 text-ink-dim">
-          <p><span class="text-red">$</span> ./find cool-tech --affordable</p>
-          <p class="text-neon">→ handhelds, card readers, macro keyboards…</p>
-          <p><span class="text-red">$</span> cat philosophy.txt</p>
-          <p class="text-ink">→ build it, open it, teach it.</p>
-          <p><span class="text-red">$</span> ./ship <span class="cursor"></span></p>
+      <div class="glass rounded-3xl p-8 sm:p-10">
+        <Icon name="lucide:quote" class="h-8 w-8 text-neon/70" />
+        <p class="mt-5 font-display text-2xl font-medium leading-snug tracking-tight text-ink sm:text-3xl">
+          “Build it, open it, teach it. Then make it good enough that people
+          want to keep it.”
+        </p>
+        <div class="mt-6 flex items-center gap-3 border-t border-edge/60 pt-5">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-neon/10 font-mono text-xs text-neon">SS</span>
+          <div>
+            <p class="text-sm font-semibold text-ink">Shahid Singh</p>
+            <p class="text-xs text-ink-faint">sudostore</p>
+          </div>
         </div>
       </div>
     </div>
@@ -214,35 +243,39 @@ const latestLearn = (await getCollection("learn", ({ data }) => !data.draft))
 
   <!-- Learn teaser -->
   {latestLearn.length > 0 && (
-    <section class="border-b border-edge bg-night/50">
-      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div class="mb-8 flex items-end justify-between">
-          <h2 class="font-mono text-sm uppercase tracking-widest text-ink-dim">
-            <span class="text-red">$</span> ./learn
-          </h2>
-          <a href={`${BASE}learn/`} class="text-sm text-ink-dim hover:text-neon">
-            All guides <Icon name="lucide:arrow-right" class="inline h-3.5 w-3.5" />
+    <section class="bg-night/25">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div class="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p class="eyebrow">Learn</p>
+            <h2 class="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              Build it yourself.
+            </h2>
+          </div>
+          <a href={`${BASE}learn/`} class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-dim hover:text-neon">
+            All guides <Icon name="lucide:arrow-right" class="h-4 w-4" />
           </a>
         </div>
-        <div class="grid gap-4 md:grid-cols-3">
+        <div class="grid gap-5 md:grid-cols-3">
           {latestLearn.map((post) => (
             <a
               href={`${BASE}learn/${post.id}/`}
-              class="group flex flex-col gap-2 rounded-lg border border-edge bg-panel p-5 transition-colors hover:border-neon/60"
+              class="glass glass-hover group flex flex-col overflow-hidden rounded-3xl"
             >
               {post.data.image && (
-                <img
-                  src={post.data.image}
-                  alt={post.data.title}
-                  class="h-32 w-full rounded-md object-cover transition-transform group-hover:scale-105"
-                />
+                <div class="aspect-video overflow-hidden border-b border-edge/60 bg-night">
+                  <img
+                    src={learnImage(post.data.image)}
+                    alt={post.data.title}
+                    class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                </div>
               )}
-              <span class="inline-flex items-center gap-2 text-xs text-ink-faint">
-                <Icon name="lucide:book-open" class="h-3.5 w-3.5 text-neon-dim" />
-                {post.data.level}
-              </span>
-              <h3 class="font-display font-semibold text-ink group-hover:text-neon">{post.data.title}</h3>
-              <p class="text-sm text-ink-dim line-clamp-2">{post.data.description}</p>
+              <div class="flex flex-1 flex-col gap-2 p-5">
+                <span class={`text-[10px] font-medium uppercase tracking-[0.14em] ${levelStyles[post.data.level] ?? "text-ink-faint"}`}>{post.data.level}</span>
+                <h3 class="mt-1 font-display text-lg font-semibold leading-snug tracking-tight text-ink group-hover:text-neon">{post.data.title}</h3>
+                <p class="text-sm leading-relaxed text-ink-dim line-clamp-2">{post.data.description}</p>
+              </div>
             </a>
           ))}
         </div>
@@ -251,24 +284,32 @@ const latestLearn = (await getCollection("learn", ({ data }) => !data.draft))
   )}
 
   <!-- Final CTA -->
-  <section class="grid-bg">
-    <div class="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6">
-      <h2 class="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-        Not sure what you need?
+  <section class="px-4 py-20 sm:px-6">
+    <div class="glass mx-auto max-w-4xl rounded-[2rem] px-6 py-14 text-center sm:px-10">
+      <p class="eyebrow justify-center">Not sure what you need?</p>
+      <h2 class="mt-3 font-display text-3xl font-semibold tracking-[-0.04em] text-ink sm:text-4xl">
+        Tell me what you're building.
       </h2>
-      <p class="mx-auto mt-4 max-w-xl text-ink-dim">
+      <p class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-ink-dim">
         Message me on WhatsApp and I'll point you at the right thing — or build
         it if it doesn't exist yet.
       </p>
-      <div class="mt-8 flex justify-center">
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
         <a
           href={contactLink()}
           target="_blank"
           rel="noopener"
-          class="inline-flex items-center gap-2 rounded bg-red px-6 py-3 text-sm font-semibold text-void transition-colors hover:bg-red-bright"
+          class="btn-press inline-flex items-center gap-2 rounded-full bg-red px-6 py-3 text-sm font-semibold text-void hover:bg-red-bright"
         >
           <Icon name="lucide:message-circle" class="h-4 w-4" />
           Chat on WhatsApp
+        </a>
+        <a
+          href={`mailto:${SITE.email}`}
+          class="btn-press inline-flex items-center gap-2 rounded-full border border-edge bg-panel/60 px-5 py-2.5 text-sm font-semibold text-ink-dim backdrop-blur hover:border-neon/60 hover:text-neon"
+        >
+          <Icon name="lucide:mail" class="h-4 w-4" />
+          Email instead
         </a>
       </div>
     </div>

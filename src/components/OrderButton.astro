@@ -13,11 +13,11 @@ interface Props {
 const { product, label = "Order via WhatsApp", variant = "solid", class: className, message } = Astro.props;
 const href = message ? waLink(message) : orderLink(product ?? "a product from sudostore");
 
-const base = "inline-flex items-center justify-center gap-2 rounded px-5 py-2.5 text-sm font-semibold transition-colors";
+const base = "btn-press inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold";
 const styles =
   variant === "solid"
     ? "bg-red text-void hover:bg-red-bright"
-    : "border border-red bg-red/10 text-red-bright hover:bg-red hover:text-void";
+    : "border border-edge bg-panel/60 text-ink-dim backdrop-blur hover:border-red/50 hover:text-red";
 ---
 
 <a href={href} target="_blank" rel="noopener" class={`${base} ${styles} ${className ?? ""}`}>

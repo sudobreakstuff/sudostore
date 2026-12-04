@@ -15,55 +15,59 @@ const { title, tagline, price, priceNote, category, status, images, tags = [] } 
 const image = images?.[0];
 
 const statusStyles: Record<string, string> = {
-  "in-stock": "text-neon border-neon/40 bg-void/80",
-  "made-to-order": "text-neon-bright border-neon/40 bg-void/80",
-  "pre-order": "text-red-bright border-red/40 bg-void/80",
-  "sold-out": "text-ink-faint border-edge bg-void/80",
+  "in-stock": "text-ink-faint",
+  "made-to-order": "text-ink-faint",
+  "pre-order": "text-red",
+  "sold-out": "text-red",
 };
+
+const statusLabel = (value: string) =>
+  value === "made-to-order" ? "Made to order" : value === "pre-order" ? "Pre-order" : value === "sold-out" ? "Sold out" : "In stock";
 ---
 
 <a
   href={`${BASE}store/${product.id}/`}
   data-search={`${title} ${tagline} ${tags.join(" ")} ${categoryLabel(category)}`.toLowerCase()}
-  class="group relative flex flex-col overflow-hidden rounded-lg border border-edge bg-panel transition-all hover:-translate-y-0.5 hover:border-neon/60"
+  class="group glass glass-hover relative flex flex-col overflow-hidden rounded-3xl"
 >
-  <div class="relative aspect-[4/3] overflow-hidden border-b border-edge bg-night">
+  <div class="relative aspect-[4/3] overflow-hidden border-b border-edge/70 bg-gradient-to-br from-panel to-night">
     {image ? (
       <Image
         src={image}
         alt={title}
         loading="lazy"
-        class="h-full w-full object-contain p-2"
+        class="h-full w-full object-contain p-6 transition-transform duration-700 ease-out group-hover:scale-[1.04]"
       />
     ) : (
       <div class="flex h-full w-full items-center justify-center">
         <Icon name={categoryIcon(category)} class="h-12 w-12 text-edge-bright" />
       </div>
     )}
-    <span class={`absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] backdrop-blur ${statusStyles[status] ?? statusStyles["in-stock"]}`}>
-      <span class="h-1.5 w-1.5 rounded-full bg-current pulse-soft"></span>
-      {status === "made-to-order" ? "Made to order" : status === "pre-order" ? "Pre-order" : status === "sold-out" ? "Sold out" : "In stock"}
-    </span>
   </div>
 
-  <div class="flex flex-1 flex-col gap-2 p-4">
-    <span class="inline-flex items-center gap-1.5 text-xs text-ink-dim">
-      <Icon name={categoryIcon(category)} class="h-3.5 w-3.5 text-neon-dim" />
-      {categoryLabel(category)}
-    </span>
-    <h3 class="font-display text-lg font-semibold leading-tight text-ink transition-colors group-hover:text-neon">
+  <div class="flex flex-1 flex-col gap-2 p-5">
+    <div class="flex items-center justify-between gap-3">
+      <span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-faint">
+        <Icon name={categoryIcon(category)} class="h-3.5 w-3.5 text-neon-dim" />
+        {categoryLabel(category)}
+      </span>
+      <span class={`text-[10px] font-medium uppercase tracking-[0.14em] ${statusStyles[status] ?? statusStyles["in-stock"]}`}>
+        {statusLabel(status)}
+      </span>
+    </div>
+    <h3 class="font-display text-xl font-semibold leading-snug tracking-tight text-ink transition-colors group-hover:text-neon">
       {title}
     </h3>
     <p class="text-sm leading-relaxed text-ink-dim line-clamp-2">{tagline}</p>
   </div>
 
-  <div class="flex items-center justify-between border-t border-edge px-4 py-3">
-    <span class="font-mono text-lg font-bold text-red glow-red">
+  <div class="flex items-center justify-between border-t border-edge/60 px-5 py-4">
+    <span class="font-mono text-lg font-semibold text-red">
       {formatPrice(price, priceNote)}
     </span>
-    <span class="inline-flex items-center gap-1 text-xs text-ink-faint transition-colors group-hover:text-neon">
+    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-faint transition-colors group-hover:text-neon">
       View
-      <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" />
+      <Icon name="lucide:arrow-right" class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
     </span>
   </div>
 </a>
