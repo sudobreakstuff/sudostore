@@ -181,7 +181,7 @@ const levelStyles: Record<string, string> = {
           </div>
           <iframe
             id="nova-viewer"
-            src={`${BASE}3d/viewer.html?file=${encodeURIComponent("SudoStore-Nova-Smooth-Back-v11.stl")}&mat=blue`}
+            src={`${BASE}3d/viewer.html?file=${encodeURIComponent("showcase/nova-smooth.glb")}&mat=blue`}
             title="Interactive 3D view of the SudoStore Nova case"
             class="h-[420px] w-full border-0 transition-opacity duration-300 sm:aspect-[4/3] sm:h-auto"
             loading="lazy"
@@ -347,11 +347,11 @@ const levelStyles: Record<string, string> = {
 
   const novaModels = {
     smooth: {
-      file: "SudoStore-Nova-Smooth-Back-v11.stl",
+      file: "showcase/nova-smooth.glb",
       note: "Smooth-back prototype. More models coming soon.",
     },
     embossed: {
-      file: "SudoStore-Nova-Curved-Wrap-v11-Embossed.stl",
+      file: "showcase/nova-embossed.glb",
       note: "Embossed prototype. More models coming soon.",
     },
   };

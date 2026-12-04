@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# private STL masters — public viewer uses showcase GLB proxies
+public/3d/*Nova*.stl

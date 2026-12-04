@@ -88,6 +88,7 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     const params = new URLSearchParams(window.location.search);
@@ -292,8 +293,7 @@
       if (event.key.toLowerCase() === 'r') resetView();
     });
 
-    const loader = new STLLoader();
-    loader.load(file, (geometry) => {
+    function showMesh(geometry) {
       document.getElementById('loading')?.remove();
       if (flipped) {
         // Spin the model about its own centre so the exterior faces the camera.
@@ -304,6 +304,8 @@
         geometry.translate(c.x, c.y, c.z);
         geometry.computeVertexNormals();
       }
+      if (!geometry.attributes.normal) geometry.computeVertexNormals();
+
       mesh = new THREE.Mesh(geometry, materials[currentMat]);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -322,10 +324,32 @@
 
       mesh.rotation.x = -Math.PI / 6;
       setMaterial(currentMat);
-    }, undefined, (error) => {
+    }
+
+    function showLoadError(error) {
       document.getElementById('loading').textContent = 'Failed to load model';
-      console.error('STL load error:', error);
-    });
+      console.error('Model load error:', error);
+    }
+
+    const extension = file.split('.').pop()?.toLowerCase();
+    if (extension === 'glb' || extension === 'gltf') {
+      new GLTFLoader().load(file, (gltf) => {
+        let source = null;
+        gltf.scene.traverse((child) => {
+          if (!source && child.isMesh) source = child;
+        });
+        if (!source) {
+          showLoadError(new Error('No mesh found in GLB'));
+          return;
+        }
+        source.updateWorldMatrix(true, false);
+        const geometry = source.geometry.clone().applyMatrix4(source.matrixWorld);
+        geometry.rotateX(Math.PI / 2);
+        showMesh(geometry);
+      }, undefined, showLoadError);
+    } else {
+      new STLLoader().load(file, showMesh, undefined, showLoadError);
+    }
 
     function animate() {
       requestAnimationFrame(animate);
